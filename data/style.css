@@ -1,0 +1,108 @@
+/* Ctrl series look (VKNXWorks), from the Android app's Theme.kt. Colours come from theme-light.css / theme-dark.css. */
+/* Shapes: cards 22, hero 30, controls 14-16. */
+.card, list.boxed-list, .boxed-list { border-radius: 22px; }
+button:not(.circular):not(.flat):not(.pill):not(.chip) { border-radius: 14px; }
+entry, .entry { border-radius: 14px; }
+.dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
+/* The floating tab bar: flat glass (92%) with a hairline border, no blur or shadow. */
+.ctrl-tabbar {
+  margin: 0 20px 14px 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
+  border: 1px solid var(--ctrl-border);
+  box-shadow: none;
+}
+.ctrl-tabbar viewswitcher button { border-radius: 999px; }
+.ctrl-tabbar viewswitcher button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.tab-content > viewport > clamp > box { margin-bottom: 96px; }
+
+/* DateCtrl */
+.wordmark { font-weight: 600; font-size: 14px; color: var(--ctrl-muted); margin-left: 8px; }
+.tab-title { font-size: 26px; font-weight: 600; }
+.ctrl-label { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: var(--ctrl-muted); }
+.mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; }
+.mono-strong { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; }
+.accent { color: var(--accent-color); }
+.warning-text { color: var(--ctrl-warning); }
+.caption-heading { font-size: 12px; font-weight: 600; }
+.profile-button { min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.profile-badge { min-width: 10px; min-height: 10px; border-radius: 4px; background: var(--accent-bg-color); margin: 2px; }
+.accent-button { background: var(--accent-bg-color); color: var(--accent-fg-color); min-height: 48px; font-weight: 600; }
+.accent-button:disabled { background: var(--ctrl-raised); color: var(--ctrl-muted); }
+.outline-button { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); min-height: 44px; font-weight: 600; }
+.danger-icon { color: var(--error-color); }
+.square-button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 1px solid var(--ctrl-border); }
+.square-button:disabled { opacity: 0.4; }
+.warning-card { background: var(--card-bg-color); border: 1px solid color-mix(in srgb, var(--ctrl-warning) 45%, transparent); border-radius: 16px; padding: 12px 14px; }
+.warning-icon { color: var(--ctrl-warning); }
+.message-tile { min-width: 72px; min-height: 72px; border-radius: 24px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.avatar-tile { border-radius: 22px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 68px; min-height: 68px; }
+.footer-badges { font-weight: 700; font-size: 0.75em; letter-spacing: 1.5px; color: var(--ctrl-muted); }
+/* Cards, stats and rows */
+.ctrl-card { background: var(--card-bg-color); border-radius: 22px; padding: 16px; }
+button.card-button { padding: 16px; font-weight: normal; border-radius: 22px; }
+button.card-button:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, var(--window-fg-color)); }
+.stat-tile { padding: 14px 16px; }
+.stat-value { font-size: 19px; font-weight: 600; font-feature-settings: "tnum"; }
+.status-text { color: var(--accent-color); }
+.status-dot { min-width: 8px; min-height: 8px; border-radius: 2px; background: var(--accent-bg-color); }
+.status-tag.warning .status-text { color: var(--ctrl-warning); }
+.status-tag.warning .status-dot { background: var(--ctrl-warning); }
+.status-tag.error .status-text { color: var(--error-color); }
+.status-tag.error .status-dot { background: var(--error-color); }
+.status-tag.inactive .status-text { color: var(--ctrl-muted); }
+.status-tag.inactive .status-dot { background: var(--ctrl-muted); }
+.row-value { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 600; }
+.hero-card { padding: 8px 4px; }
+button.hero-button { padding: 0; font-weight: normal; border-radius: 22px; }
+.readout { font-size: 30px; font-weight: 600; letter-spacing: -1px; font-feature-settings: "tnum"; }
+.ring-hero { padding: 10px 8px; }
+button.ring-button { padding: 0; font-weight: normal; border-radius: 28px; }
+.hero-line { font-size: 17px; margin-top: 4px; }
+/* Forms */
+.field { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); border-radius: 16px; padding: 8px 14px; min-height: 44px; }
+.field-label { font-size: 12px; color: var(--ctrl-muted); }
+.field-value { font-size: 16px; }
+entry.field-entry { background: transparent; box-shadow: none; outline: none; padding: 2px 0; min-height: 28px; font-size: 16px; }
+textview.field-text, textview.field-text text { background: transparent; font-size: 16px; }
+.field-hint { font-size: 16px; }
+button.picker { font-weight: normal; padding: 8px 14px; }
+button.picker:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, var(--window-fg-color)); }
+/* The app lock */
+.lock-badge { border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 72px; min-height: 72px; }
+.brand { font-weight: 700; font-size: 0.75em; letter-spacing: 2px; color: var(--ctrl-muted); }
+.pin-dots { font-size: 28px; letter-spacing: 8px; }
+.pin-key { min-width: 72px; min-height: 56px; font-size: 22px; border-radius: 999px; }
+/* The month grid */
+.weekday { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+.week-number { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 10px; color: var(--ctrl-muted); }
+button.month-cell { min-height: 46px; margin: 2px; padding: 0; border-radius: 14px; background: transparent; box-shadow: none; font-weight: normal; }
+button.month-cell .day-num { font-size: 15px; }
+button.month-cell.out .day-num { color: var(--ctrl-muted); }
+button.month-cell.today { box-shadow: inset 0 0 0 1px var(--accent-bg-color); }
+button.month-cell.today .day-num { color: var(--accent-color); font-weight: 600; }
+button.month-cell.selected { background: var(--accent-bg-color); }
+button.month-cell.selected .day-num { color: var(--accent-fg-color); font-weight: 600; }
+button.month-cell.selected .dot { background-color: var(--accent-fg-color); }
+.dot { min-width: 5px; min-height: 5px; border-radius: 2px; }
+.color-dot { border-radius: 5px; }
+.color-bar { border-radius: 2px; }
+/* An event on a day */
+button.event-card { padding: 12px 14px; min-height: 40px; border-radius: 22px; background: var(--card-bg-color); font-weight: normal; }
+button.event-card:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, var(--window-fg-color)); }
+.event-title { font-size: 16px; font-weight: 600; }
+.event-title.declined { color: var(--ctrl-muted); }
+row.hidden-calendar .title { color: var(--ctrl-muted); }
+/* Forms */
+entry.search-field, entry.form-entry { min-height: 48px; border-radius: 16px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0 12px; }
+textview.form-text, textview.form-text text { background: transparent; font-size: 15px; }
+togglebutton.chip { border-radius: 12px; min-height: 36px; padding: 0 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); font-weight: 600; }
+togglebutton.chip:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
+button.color-chip { min-width: 32px; min-height: 32px; padding: 0; border-radius: 10px; color: #000; }
+button.color-chip.on { box-shadow: inset 0 0 0 2px var(--window-fg-color); }
+row.error-row .title { color: var(--error-color); }
+row.accent-row .title, row.accent-row image { color: var(--accent-color); }
+.destructive-text { color: var(--error-color); }
+.error { color: var(--error-color); }
+spinbutton.time-spin { font-size: 28px; min-width: 72px; }
+button.square-button.accent { color: var(--accent-color); }

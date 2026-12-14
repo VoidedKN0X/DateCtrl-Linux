@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-only
+pub mod agenda;
+pub mod calendars;
+pub mod edit;
+pub mod event;
+pub mod export;
+pub mod home;
+pub mod import;
+pub mod lock;
+pub mod month;
+pub mod quick;
+pub mod rows;
+pub mod settings;
+pub mod widgets;
+pub mod window;
+pub mod you;
