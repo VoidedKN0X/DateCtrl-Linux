@@ -122,8 +122,6 @@ fn build(win: &Window, col: &gtk::Box) {
     col.append(&g);
 
     let mut footer = t("If another calendar app is still installed, turn its reminders off so you don't get each one twice.").to_string();
-    footer.push(' ');
-    footer.push_str(t("DateCtrl starts with your phone (without a window) while reminders are on."));
     if crate::reminders::other_notifier_running() {
         footer.push(' ');
         footer.push_str(t("Evolution's reminder service is running on this phone and shows these reminders, so DateCtrl leaves them to it."));
@@ -133,6 +131,16 @@ fn build(win: &Window, col: &gtk::Box) {
         set(|s| s.reminders = on);
         crate::bg::update();
     }));
+    g.add(&switch_row(
+        t("Run in the background"),
+        Some(t("DateCtrl starts with your phone (without a window) and shows reminders while it's closed. Off: reminders only show while DateCtrl is open.")),
+        Some("system-run-symbolic"),
+        s.run_in_background,
+        |on| {
+            set(|s| s.run_in_background = on);
+            crate::bg::update();
+        },
+    ));
     let w = win.clone();
     g.add(&nav_row(t("Reminder sound and pop-up"), Some(t("In the phone's notification settings")), Some("preferences-system-symbolic"), move || {
         crate::data::lock::expect_return();

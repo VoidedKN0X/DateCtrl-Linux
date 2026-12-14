@@ -149,7 +149,7 @@ pub fn view(win: &Window) -> gtk::Widget {
     }
     rebuild(&st);
     // For checking on a device: DATECTRL_SWIPE=-1|1 swipes to the month before or after, twice.
-    if let Some(dir) = std::env::var("DATECTRL_SWIPE").ok().and_then(|v| v.parse::<i32>().ok()) {
+    if let Some(dir) = crate::test_env("DATECTRL_SWIPE").ok().and_then(|v| v.parse::<i32>().ok()) {
         let s = st.clone();
         let n = Cell::new(0);
         glib::timeout_add_local(std::time::Duration::from_millis(1500), move || {

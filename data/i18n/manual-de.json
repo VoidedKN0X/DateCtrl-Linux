@@ -27,5 +27,7 @@
 "The phone's calendar storage downloads this calendar and keeps it up to date; DateCtrl itself never goes online. It shows as read only under On the web.": "Der Kalenderspeicher des Smartphones lädt diesen Kalender herunter und hält ihn aktuell; DateCtrl selbst geht nie online. Er erscheint schreibgeschützt unter Im Web.",
 "Theme": "Design",
 "Try again": "Erneut versuchen",
-"Use as default calendar": "Als Standardkalender verwenden"
+"Use as default calendar": "Als Standardkalender verwenden",
+"DateCtrl starts with your phone (without a window) and shows reminders while it's closed. Off: reminders only show while DateCtrl is open.": "DateCtrl startet mit deinem Telefon (ohne Fenster) und zeigt Erinnerungen auch, wenn es geschlossen ist. Aus: Erinnerungen erscheinen nur, solange DateCtrl geöffnet ist.",
+"Run in the background": "Im Hintergrund ausführen"
 }

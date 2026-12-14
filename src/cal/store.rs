@@ -113,7 +113,7 @@ pub fn start(done: impl FnOnce() + 'static) {
         return;
     }
     glib::MainContext::default().spawn_local(async move {
-        let c = match std::env::var("DATECTRL_EDS_BUS") {
+        let c = match crate::test_env("DATECTRL_EDS_BUS") {
             Ok(addr) => gio::DBusConnection::for_address_future(&addr, gio::DBusConnectionFlags::AUTHENTICATION_CLIENT | gio::DBusConnectionFlags::MESSAGE_BUS_CONNECTION, None).await,
             Err(_) => gio::bus_get_future(gio::BusType::Session).await,
         };

@@ -27,5 +27,7 @@
 "The phone's calendar storage downloads this calendar and keeps it up to date; DateCtrl itself never goes online. It shows as read only under On the web.": "Le stockage d'agenda du téléphone télécharge cet agenda et le tient à jour ; DateCtrl lui-même ne se connecte jamais. Il apparaît en lecture seule sous Sur le Web.",
 "Theme": "Thème",
 "Try again": "Réessayer",
-"Use as default calendar": "Utiliser comme agenda par défaut"
+"Use as default calendar": "Utiliser comme agenda par défaut",
+"DateCtrl starts with your phone (without a window) and shows reminders while it's closed. Off: reminders only show while DateCtrl is open.": "DateCtrl démarre avec votre téléphone (sans fenêtre) et affiche les rappels même fermé. Désactivé : les rappels ne s'affichent que tant que DateCtrl est ouvert.",
+"Run in the background": "Fonctionner en arrière-plan"
 }

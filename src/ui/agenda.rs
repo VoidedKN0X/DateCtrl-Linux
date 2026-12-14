@@ -178,7 +178,7 @@ pub fn view(win: &Window) -> gtk::Widget {
         });
     }
     // For checking on a device: DATECTRL_SEARCH=<text> starts with that search.
-    if let Ok(q) = std::env::var("DATECTRL_SEARCH") {
+    if let Ok(q) = crate::test_env("DATECTRL_SEARCH") {
         search.set_text(&q);
     }
     fill(&st);

@@ -5,6 +5,7 @@ pub mod calendars;
 pub mod edit;
 pub mod event;
 pub mod export;
+#[cfg(feature = "testhooks")]
 pub mod frametest;
 pub mod glow;
 pub mod home;

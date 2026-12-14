@@ -17,7 +17,7 @@ cat > "$R/install.sh" <<'INST'
 set -eu
 cd "$(dirname "$0")"
 mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
-install -m 755 datectrl ~/.local/bin/
+install -m 755 datectrl ~/.local/bin/datectrl.new && mv -f ~/.local/bin/datectrl.new ~/.local/bin/datectrl
 sed "s#^Exec=datectrl#Exec=$HOME/.local/bin/datectrl#" com.vknxworks.DateCtrl.desktop > ~/.local/share/applications/com.vknxworks.DateCtrl.desktop
 install -m 644 com.vknxworks.DateCtrl.png ~/.local/share/icons/hicolor/256x256/apps/
 pkill -x datectrl 2>/dev/null || true

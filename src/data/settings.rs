@@ -56,6 +56,9 @@ pub struct Settings {
     pub default_calendar: String,
     /// DateCtrl shows event reminders as notifications.
     pub reminders: bool,
+    /// "Run in the background": with reminders on, DateCtrl starts at login and keeps running with
+    /// its window closed, so reminders show (on by default, like Android's reminder receiver).
+    pub run_in_background: bool,
     pub week_numbers: bool,
     pub lock_timeout: i64,
     /// Kept so settings files from Android come back unchanged (Phosh can't hide windows).
@@ -77,6 +80,7 @@ impl Default for Settings {
             default_duration: 60,
             default_calendar: String::new(),
             reminders: true,
+            run_in_background: true,
             week_numbers: false,
             lock_timeout: 0,
             hide_screenshots: false,

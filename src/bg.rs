@@ -15,30 +15,43 @@ thread_local! {
     static STARTED: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Reminders are on: DateCtrl has to keep running (and start at login).
+/// Reminders and "Run in the background" are on: DateCtrl has to keep running (and start at login).
 pub fn wanted() -> bool {
-    settings::load().reminders
+    let s = settings::load();
+    s.reminders && s.run_in_background
 }
 
-/// Keeps the app running with the window closed while reminders are on.
+/// Keeps the app running with the window closed while it's wanted.
 pub fn update() {
     let want = wanted();
     if let Some(app) = crate::app::get() {
-        HOLD.with(|h| {
-            let mut h = h.borrow_mut();
-            if want && h.is_none() {
-                *h = Some(app.hold());
-            } else if !want {
-                *h = None;
-            }
-        });
+        // Take the old guard out first: dropping it may let the app quit (no borrow held then).
+        let old = HOLD.with(|h| h.borrow_mut().take());
+        if want {
+            HOLD.with(|h| h.replace(Some(old.unwrap_or_else(|| app.hold()))));
+        } else {
+            drop(old);
+        }
     }
     set_autostart(want);
 }
 
-/// Runs DateCtrl at login with --background while reminders are on.
+/// The installed binary: ~/.local/bin/datectrl when it's there (install.sh), else where this one
+/// runs, without the " (deleted)" Linux adds while it's being replaced.
+fn stable_exe() -> String {
+    let installed = glib::home_dir().join(".local/bin/datectrl");
+    if installed.exists() {
+        return installed.to_string_lossy().into_owned();
+    }
+    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "datectrl".into());
+    exe.strip_suffix(" (deleted)").unwrap_or(&exe).to_string()
+}
+
+/// Runs DateCtrl at login with --background while it's wanted; written again whenever it differs
+/// (a moved binary, an entry from a reinstall that says "(deleted)").
 fn set_autostart(on: bool) {
-    if std::env::var_os("DATECTRL_DATA").is_some() || crate::test_mode() {
+    let test_ok = crate::test_env("DATECTRL_TEST_AUTOSTART").is_ok_and(|v| v == "1");
+    if (crate::test_env_os("DATECTRL_DATA").is_some() || crate::test_mode()) && !test_ok {
         return;
     }
     let dir = glib::user_config_dir().join("autostart");
@@ -47,9 +60,12 @@ fn set_autostart(on: bool) {
         let _ = std::fs::remove_file(file);
         return;
     }
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "datectrl".into());
-    let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(file, format!("[Desktop Entry]\nType=Application\nName=DateCtrl (event reminders)\nComment=Reminders for the events in your calendars\nExec={exe} --background\nIcon=com.vknxworks.DateCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"));
+    let exe = stable_exe();
+    let text = format!("[Desktop Entry]\nType=Application\nName=DateCtrl (event reminders)\nComment=Reminders for the events in your calendars\nExec={exe} --background\nIcon=com.vknxworks.DateCtrl\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n");
+    if std::fs::read_to_string(&file).ok().as_deref() != Some(text.as_str()) {
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(file, text);
+    }
 }
 
 /// Starts the checks once the calendars are loaded.
@@ -67,7 +83,7 @@ pub fn start() {
         glib::ControlFlow::Continue
     });
     glib::idle_add_local_once(crate::reminders::tick);
-    if std::env::var_os("DATECTRL_TEST_REMINDER").is_some() {
+    if crate::test_env_os("DATECTRL_TEST_REMINDER").is_some() {
         glib::timeout_add_seconds_local_once(2, crate::reminders::test_now);
     }
 }

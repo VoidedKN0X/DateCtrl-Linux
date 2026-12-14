@@ -316,7 +316,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     render(&ed);
     win.push(&page);
     // For checking on a device: DATECTRL_AUTOSAVE=1 saves the editor after 3 seconds.
-    if std::env::var_os("DATECTRL_AUTOSAVE").is_some() {
+    if crate::test_env_os("DATECTRL_AUTOSAVE").is_some() {
         let e = ed.clone();
         glib::timeout_add_local_once(std::time::Duration::from_secs(3), move || save(&e, true));
     }

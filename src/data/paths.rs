@@ -14,14 +14,14 @@ fn ensure(p: PathBuf) -> PathBuf {
 
 /// Private app storage. DATECTRL_DATA points it elsewhere (tests and checks on a device).
 pub fn files_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("DATECTRL_DATA") {
+    if let Ok(d) = crate::test_env("DATECTRL_DATA") {
         return ensure(PathBuf::from(d));
     }
     ensure(gtk::glib::user_data_dir().join("datectrl"))
 }
 
 pub fn config_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("DATECTRL_DATA") {
+    if let Ok(d) = crate::test_env("DATECTRL_DATA") {
         return ensure(PathBuf::from(d).join("config"));
     }
     ensure(gtk::glib::user_config_dir().join("datectrl"))

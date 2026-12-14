@@ -326,7 +326,7 @@ pub fn parse(text: &str, today: Date, now: Option<Hm>) -> Option<QuickEvent> {
                 Some((today.next_weekday(wd, false), 1))
             } else if IN.contains(&w) && n1.and_then(|n| n.parse::<i64>().ok()).is_some() && (has(DAY_UNITS, n2) || has(WEEK_UNITS, n2)) {
                 let n: i64 = n1.unwrap().parse().unwrap();
-                Some((if has(DAY_UNITS, n2) { today.add_days(n.min(3650)) } else { today.add_days(7 * n.min(520)) }, 3))
+                Some((if has(DAY_UNITS, n2) { today.add_days(n.clamp(0, 3650)) } else { today.add_days(7 * n.clamp(0, 520)) }, 3))
             } else {
                 date_at(&low, i, today)
             };
@@ -379,6 +379,16 @@ mod tests {
     }
     fn hm(h: u32, m: u32) -> Option<Hm> {
         Some(h * 60 + m)
+    }
+
+    /// Absurd counts ("in -9223372036854775808 days", "in 99999999999 weeks") never overflow.
+    #[test]
+    fn huge_and_negative_counts() {
+        for s in ["call in -9223372036854775808 days", "call in 9223372036854775807 weeks", "call in -3 weeks"] {
+            let _ = parse(s, today(), None);
+        }
+        let e = p("call in 99999 days");
+        assert!(e.date <= today().add_days(3650));
     }
 
     #[test]

@@ -15,7 +15,7 @@ fn check(name: &str, ok: bool) -> bool {
 }
 
 pub fn run(cal: String) -> glib::ExitCode {
-    if std::env::var_os("DATECTRL_EDS_BUS").is_none() {
+    if crate::test_env_os("DATECTRL_EDS_BUS").is_none() {
         eprintln!("--selftest only runs on a private bus (DATECTRL_EDS_BUS)");
         return glib::ExitCode::FAILURE;
     }

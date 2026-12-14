@@ -165,3 +165,6 @@ button.picker-cell { min-height: 38px; margin: 1px; font-size: 15px; }
 button.picker-cell.out { color: var(--ctrl-inactive); }
 button.picker-cell.today { color: var(--accent-color); }
 button.picker-cell.selected { color: var(--accent-fg-color); }
+
+/* What the floating bar blurs lies on the page background (blurbar.rs), like Haze's backgroundColor. */
+.ctrl-blur-source { background-color: var(--window-bg-color); }

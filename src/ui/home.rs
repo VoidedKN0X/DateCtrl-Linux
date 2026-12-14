@@ -124,14 +124,13 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&stack));
     // It floats over the page with the page blurred behind it (blurbar.rs): Island.kt's islandBar blurs
-    // 44 dp under its 42% bar tone. GSK at 44 drops the agenda to
-    // ~51 fps on the FP6 and 25 to ~81; 20 keeps ~87 fps (p95 16.7 ms, no blur ~113).
-    crate::ui::blurbar::set_radius(20.0);
+    // 44 dp (blurbar's default) under its 42% bar tone.
     let bar_blur = crate::ui::blurbar::BlurBar::new(&bar, &stack, 999.0, false);
     bar_blur.set_halign(gtk::Align::Center);
     bar_blur.set_valign(gtk::Align::End);
     overlay.add_overlay(&bar_blur);
     // DATECTRL_TEST_FRAMES=12: after 12 s, scrolls the visible list for 4 s and prints the frame times.
+    #[cfg(feature = "testhooks")]
     if crate::test_mode() {
         crate::ui::frametest::schedule(&stack, "DATECTRL_TEST_FRAMES");
     }
@@ -150,10 +149,10 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         win.set_select_tab(Rc::new(move |name: &str| s.set_visible_child_name(name)));
     }
     // For checking screens on a device: DATECTRL_TAB=agenda, DATECTRL_PAGE=you|settings|…
-    if let Ok(tab) = std::env::var("DATECTRL_TAB") {
+    if let Ok(tab) = crate::test_env("DATECTRL_TAB") {
         stack.set_visible_child_name(&tab);
     }
-    if let Ok(p) = std::env::var("DATECTRL_PAGE") {
+    if let Ok(p) = crate::test_env("DATECTRL_PAGE") {
         unsafe { std::env::remove_var("DATECTRL_PAGE") };
         let w = win.clone();
         // After unlocking, when the app lock is on.

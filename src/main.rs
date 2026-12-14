@@ -12,6 +12,7 @@ mod fmt;
 mod i18n;
 mod reminders;
 mod rt;
+#[cfg(feature = "testhooks")]
 mod selftest;
 mod theme;
 mod ui;
@@ -24,7 +25,7 @@ pub const APP_ID: &str = "com.vknxworks.DateCtrl";
 /// DATECTRL_TEST=1: a test instance with its own app id (com.vknxworks.DateCtrl.Test), keyring items
 /// and no autostart entry, so it never talks to a running DateCtrl or touches its data.
 pub fn test_mode() -> bool {
-    std::env::var("DATECTRL_TEST").as_deref() == Ok("1")
+    crate::test_env("DATECTRL_TEST").as_deref() == Ok("1")
 }
 
 pub fn app_id() -> &'static str {
@@ -45,8 +46,23 @@ const USAGE: &str = "Usage: datectrl [options] [FILE.ics | webcal://… ]
   --background              start without a window (event reminders)
 ";
 
+
+/// Test runs only (the `testhooks` feature, and unit tests): an environment hook. Release builds
+/// never read these (and don't contain their names).
+#[allow(dead_code)]
+pub fn test_env(name: &str) -> Result<String, std::env::VarError> {
+    if cfg!(any(test, feature = "testhooks")) { std::env::var(name) } else { Err(std::env::VarError::NotPresent) }
+}
+
+/// [test_env] for `var_os`.
+#[allow(dead_code)]
+pub fn test_env_os(name: &str) -> Option<std::ffi::OsString> {
+    if cfg!(any(test, feature = "testhooks")) { std::env::var_os(name) } else { None }
+}
+
 fn main() -> glib::ExitCode {
     let args: Vec<String> = std::env::args().collect();
+    #[cfg(feature = "testhooks")]
     if args.get(1).map(String::as_str) == Some("--selftest") {
         return selftest::run(args.get(2).cloned().unwrap_or_default());
     }
