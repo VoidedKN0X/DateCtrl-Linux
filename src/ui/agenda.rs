@@ -75,7 +75,7 @@ fn ring_hero(value: &str, label_text: &str, fraction: f64, line: &str) -> gtk::W
     // The glow: a copy of the lit part at 55% (35% in light) under the ring, blurred 14 like Compose's
     // Modifier.blur(14.dp) (glow.rs).
     let sg = shown.clone();
-    let glow = crate::ui::glow::Glow::new(&area, 14.0, move |cr, w, h| {
+    let glow = crate::ui::glow::Glow::new(&crate::ui::flat::Flat::new(&area), 14.0, move |cr, w, h| {
         let sweep = sg.get() * std::f64::consts::TAU;
         if sweep <= 0.0 {
             return;

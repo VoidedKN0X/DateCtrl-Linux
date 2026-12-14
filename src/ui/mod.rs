@@ -7,6 +7,7 @@ pub mod event;
 pub mod export;
 #[cfg(feature = "testhooks")]
 pub mod frametest;
+pub mod flat;
 pub mod glow;
 pub mod home;
 pub mod import;

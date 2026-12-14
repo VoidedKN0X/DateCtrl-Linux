@@ -267,6 +267,7 @@ dependencies = [
  "glib-build-tools",
  "gtk4",
  "libadwaita",
+ "libc",
  "oo7",
  "pbkdf2",
  "rand 0.8.8",
