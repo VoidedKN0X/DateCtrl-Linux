@@ -176,6 +176,8 @@ fn css(dark: bool, black: bool) -> (String, Palette) {
     // The ring and its glow (PulseColors.Glow): the indigo itself, or the wallpaper's dark primary.
     let glow = if from_system { Tonal::from_seed(seed, true).primary } else { SEED };
     let bg = if black && dark { Rgb(0.0, 0.0, 0.0) } else { t.background };
+    // What the floating bar's blur lies on (the page itself is see-through).
+    crate::ui::blurbar::set_backdrop(bg.0, bg.1, bg.2);
     // The fixed parts of the Ctrl palette (CtrlPalettes.BaseDark / BaseLight, CtrlHeroRing's track); the
     // control edges take the highest tone (ControlOutline).
     let border = t.highest;
@@ -283,6 +285,8 @@ fn load_palette() {
 /// Call once at startup with the GResource prefix holding the CSS rules.
 pub fn init(resource_prefix: &str, choice: &str, wallpaper: bool, reduce_transparency: bool) {
     OPTIONS.with(|o| o.set((wallpaper, reduce_transparency)));
+    // "Reduce transparency": nothing blurred behind the floating bar either.
+    crate::ui::blurbar::set_enabled(!reduce_transparency);
     let sm = adw::StyleManager::default();
     sm.connect_dark_notify(|_| load_palette());
     // The phone's accent colour changed in its settings.
@@ -314,6 +318,8 @@ pub fn apply(choice: &str) {
 /// "Colour from wallpaper" and "Reduce transparency" (as on Android).
 pub fn set_options(wallpaper: bool, reduce_transparency: bool) {
     OPTIONS.with(|o| o.set((wallpaper, reduce_transparency)));
+    // "Reduce transparency": nothing blurred behind the floating bar either.
+    crate::ui::blurbar::set_enabled(!reduce_transparency);
     load_palette();
 }
 
