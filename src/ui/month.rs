@@ -57,7 +57,6 @@ pub fn view(win: &Window) -> gtk::Widget {
     col.append(&carousel);
     let day_row = hbox(8);
     day_row.set_margin_top(8);
-    day_row.set_margin_start(4);
     let dl = vbox(2);
     dl.set_hexpand(true);
     let day_label = ctrl_label("");

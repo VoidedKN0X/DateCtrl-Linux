@@ -75,7 +75,7 @@ fn bottom_bar(stack: &adw::ViewStack, tabs: &[(&'static str, &'static str, &'sta
 
 /// The top of a tab (TabTitle): the wordmark and the profile picture.
 fn tab_bar(win: &Window) -> adw::HeaderBar {
-    let h = adw::HeaderBar::builder().show_title(false).show_end_title_buttons(false).show_start_title_buttons(false).build();
+    let h = adw::HeaderBar::builder().show_title(false).show_end_title_buttons(false).show_start_title_buttons(false).css_classes(["tab-top"]).build();
     h.pack_start(&gtk::Label::builder().label("DateCtrl").css_classes(["wordmark"]).build());
     h.pack_end(&profile_button(win));
     h
@@ -84,7 +84,6 @@ fn tab_bar(win: &Window) -> adw::HeaderBar {
 /// The big title of a tab with an optional mono label above it and square buttons on the right.
 pub fn tab_title(title: &str, label_text: Option<&str>, trailing: &[gtk::Button]) -> (gtk::Box, gtk::Label, Option<gtk::Label>) {
     let row = hbox(8);
-    row.set_margin_start(4);
     row.set_margin_bottom(6);
     let b = vbox(6);
     b.set_hexpand(true);
