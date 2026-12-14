@@ -417,6 +417,28 @@ pub fn vtimezone(id: &str, from_year: i32) -> Option<Component> {
 mod tests {
     use super::*;
 
+    /// Hostile and broken files (truncated, garbage, huge, odd encodings, wrong dates, endless
+    /// nesting): parsing returns a result or an error, never panics.
+    #[test]
+    fn hostile_files_never_panic() {
+        let good = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@b\r\nDTSTART:20261215T110000Z\r\nDTEND:20261215T120000Z\r\nSUMMARY:x\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        let mut cases: Vec<String> = (0..good.len()).map(|i| good[..i].to_string()).collect();
+        cases.extend([
+            String::new(),
+            "garbage".into(),
+            "BEGIN:VEVENT\n".repeat(5000),
+            format!("BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:{}\nEND:VEVENT\nEND:VCALENDAR", "😀\u{202e}ب".repeat(20000)),
+            "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:99999999T999999\nDTEND:00000000\nRRULE:FREQ=SECONDLY;INTERVAL=0;COUNT=-1\nEND:VEVENT\nEND:VCALENDAR".into(),
+            "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;TZID=Nowhere/Nope:20261215T110000\nRECURRENCE-ID:garbage\nEND:VEVENT\nEND:VCALENDAR".into(),
+            "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nRECURRENCE-ID:20261215T110000Z\nDTSTART:20261215T110000Z\nEND:VEVENT\nEND:VCALENDAR".into(),
+            "END:VCALENDAR\nEND:VEVENT\nBEGIN:".into(),
+            " folded\n continued\n\t\n:\n;;;\n".into(),
+        ]);
+        for c in &cases {
+            let _ = parse(c);
+        }
+    }
+
     #[test]
     fn round_trip() {
         let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a1\r\nDTSTART;TZID=Europe/Brussels:20261113T090000\r\nDTEND;TZID=Europe/Brussels:20261113T100000\r\nSUMMARY:Dentist\\, check\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:a1\r\nRECURRENCE-ID;TZID=Europe/Brussels:20261120T090000\r\nSTATUS:CANCELLED\r\nDTSTART;TZID=Europe/Brussels:20261120T090000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20261224\r\nSUMMARY:Eve\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
