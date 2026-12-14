@@ -38,7 +38,7 @@ pub fn update() {
 
 /// Runs DateCtrl at login with --background while reminders are on.
 fn set_autostart(on: bool) {
-    if std::env::var_os("DATECTRL_DATA").is_some() {
+    if std::env::var_os("DATECTRL_DATA").is_some() || crate::test_mode() {
         return;
     }
     let dir = glib::user_config_dir().join("autostart");

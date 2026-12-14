@@ -62,7 +62,10 @@ pub struct Settings {
     pub hide_screenshots: bool,
     pub hide_recents: bool,
     pub theme: String,
-    pub system_accent: bool,
+    /// "Colour from wallpaper" (on by default since Ctrl Island): the tones come from the phone's
+    /// accent colour instead of DateCtrl's indigo. A new key, so the old switch (off by default
+    /// before) doesn't carry over, as on Android.
+    pub wallpaper_colour: bool,
     pub reduce_transparency: bool,
 }
 
@@ -79,7 +82,7 @@ impl Default for Settings {
             hide_screenshots: false,
             hide_recents: false,
             theme: "system".into(),
-            system_accent: false,
+            wallpaper_colour: true,
             reduce_transparency: false,
         }
     }

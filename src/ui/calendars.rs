@@ -42,6 +42,8 @@ fn build(win: &Window, col: &gtk::Box) {
     for ((_, _), list) in groups {
         let heading = if list[0].local { t("On this phone").to_string() } else { list[0].account.clone() };
         let (g, lb) = list_group(Some(&heading), None);
+        // An account's calendars: a rounded edge in the raised tone, no fill (CalendarsScreen).
+        lb.add_css_class("outline-list");
         for c in list {
             lb.append(&calendar_row(win, &c));
         }

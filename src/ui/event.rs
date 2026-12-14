@@ -110,11 +110,10 @@ fn details(win: &Window, e: &Event, begin: i64, end: i64) -> gtk::Box {
     let b = if begin > 0 { begin } else { e.start };
     let en = if begin > 0 && end >= begin { end } else { b + e.length() };
     let inner = vbox(8);
-    let title = gtk::Label::builder().label(if e.title.trim().is_empty() { t("(No title)") } else { e.title.as_str() }).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).css_classes(["title-1"]).build();
+    let title = gtk::Label::builder().label(if e.title.trim().is_empty() { t("(No title)") } else { e.title.as_str() }).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).selectable(true).css_classes(["hero-title"]).build();
     inner.append(&title);
-    inner.append(&gtk::Label::builder().label(crate::fmt::time_range(b, en, e.all_day)).xalign(0.0).wrap(true).css_classes(["title-4"]).build());
+    inner.append(&gtk::Label::builder().label(crate::fmt::time_range(b, en, e.all_day)).xalign(0.0).wrap(true).css_classes(["hero-time"]).build());
     let hero = hero_card(cal.as_ref().map(|c| c.name.as_str()).filter(|n| !n.is_empty()).unwrap_or(t("Event")), None, &inner);
-    hero.add_css_class("ctrl-card");
     col.append(&hero);
 
     let g = group(None, None);

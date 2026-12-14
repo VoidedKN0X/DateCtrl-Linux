@@ -19,6 +19,11 @@ use crate::ui::rows::instance_row;
 use crate::ui::widgets::*;
 use crate::ui::window::Window;
 
+thread_local! {
+    /// The Today ring on screen now.
+    static RING: glib::WeakRef<gtk::DrawingArea> = glib::WeakRef::new();
+}
+
 struct State {
     win: Window,
     months: Cell<i64>,
@@ -27,35 +32,98 @@ struct State {
     pending: RefCell<Option<glib::SourceId>>,
 }
 
-/// Today inside one ring that fills as the day goes by (PulseRingHero).
+/// Today inside one glowing ring that fills as the day goes by (PulseRingHero / CtrlHeroRing): 236 by
+/// 236 with an 18 wide stroke, a sweep from the accent to a lighter tint and back over a soft glow,
+/// filling up over 0.9 s; the day big inside with "Today" under it, today's events under the ring.
 fn ring_hero(value: &str, label_text: &str, fraction: f64, line: &str) -> gtk::Widget {
-    let o = gtk::Overlay::new();
-    let da = gtk::DrawingArea::builder().content_width(180).content_height(180).halign(gtk::Align::Center).css_classes(["ring"]).build();
-    da.set_draw_func(move |w, cr, width, height| {
-        let c = w.color();
-        let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
-        let r = cx.min(cy) - 8.0;
-        cr.set_line_width(8.0);
-        cr.set_source_rgba(c.red() as f64, c.green() as f64, c.blue() as f64, 0.18);
+    const SIZE: i32 = 236;
+    const STROKE: f64 = 18.0;
+    let area = gtk::DrawingArea::builder().content_width(SIZE).content_height(SIZE).halign(gtk::Align::Center).build();
+    let shown = Rc::new(Cell::new(0.0f64));
+    let target = fraction.clamp(0.0, 1.0);
+    let sh = shown.clone();
+    area.set_draw_func(move |_, cr, w, h| {
+        let pal = crate::theme::palette();
+        let size = w.min(h) as f64;
+        let (cx, cy) = (w as f64 / 2.0, h as f64 / 2.0);
+        let r = size / 2.0 - (STROKE / 2.0 + 8.0);
+        let set = |c: crate::theme::Rgb, a: f64| cr.set_source_rgba(c.0 as f64, c.1 as f64, c.2 as f64, a);
+        set(pal.ring_track, 1.0);
+        cr.set_line_width(STROKE);
         cr.arc(cx, cy, r, 0.0, std::f64::consts::TAU);
         let _ = cr.stroke();
-        cr.set_source_rgba(c.red() as f64, c.green() as f64, c.blue() as f64, 1.0);
-        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        let sweep = sh.get() * std::f64::consts::TAU;
+        if sweep <= 0.0 {
+            return;
+        }
         let start = -std::f64::consts::FRAC_PI_2;
-        cr.arc(cx, cy, r, start, start + std::f64::consts::TAU * fraction.clamp(0.0, 1.0));
-        let _ = cr.stroke();
+        // The glow: wide, faint strokes under the ring, in place of Compose's 14dp blur.
+        let glow = if pal.dark { 0.55 } else { 0.35 };
+        cr.set_line_cap(gtk::cairo::LineCap::Round);
+        for (extra, a) in [(26.0, 0.10), (16.0, 0.16), (8.0, 0.24)] {
+            set(pal.accent, glow * a);
+            cr.set_line_width(STROKE + extra);
+            cr.arc(cx, cy, r, start, start + sweep);
+            let _ = cr.stroke();
+        }
+        // Drawn in short pieces so the colour runs along the ring: accent, lighter halfway round, accent.
+        let light = pal.accent.lerp(crate::theme::Rgb(1.0, 1.0, 1.0), 0.45);
+        cr.set_line_width(STROKE);
+        let n = ((sweep / std::f64::consts::TAU) * 120.0).ceil().max(1.0) as usize;
+        for i in 0..n {
+            let a0 = start + sweep * i as f64 / n as f64;
+            let a1 = start + sweep * (i + 1) as f64 / n as f64;
+            let pos = ((a0 + a1) / 2.0 - start) / std::f64::consts::TAU;
+            let f = 1.0 - (pos * 2.0 - 1.0).abs();
+            set(pal.accent.lerp(light, f as f32), 1.0);
+            cr.set_line_cap(if i > 0 && i + 1 < n { gtk::cairo::LineCap::Butt } else { gtk::cairo::LineCap::Round });
+            cr.arc(cx, cy, r, a0, a1 + 0.002);
+            let _ = cr.stroke();
+        }
     });
-    o.set_child(Some(&da));
-    let inner = vbox(2);
+    // Redrawn in the new colours when the palette changes (light or dark, the phone's accent).
+    RING.with(|r| r.set(Some(&area)));
+    let a2 = area.clone();
+    let begin = std::time::Instant::now();
+    area.add_tick_callback(move |_, _| {
+        let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
+        let eased = 1.0 - (1.0 - p).powi(3);
+        shown.set(target * eased);
+        a2.queue_draw();
+        if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+    });
+    let o = gtk::Overlay::new();
+    o.set_child(Some(&area));
+    let inner = vbox(0);
     inner.set_halign(gtk::Align::Center);
     inner.set_valign(gtk::Align::Center);
-    inner.append(&gtk::Label::builder().label(label_text.to_uppercase()).css_classes(["ctrl-label"]).build());
-    inner.append(&gtk::Label::builder().label(value).css_classes(["readout"]).build());
+    inner.set_margin_start(36);
+    inner.set_margin_end(36);
+    // The number shrinks to fit inside the ring when it's long (autoSize 56 down to 26).
+    let num = gtk::Label::builder().label(value).css_classes(["ring-number"]).build();
+    let mut px = 56;
+    while px > 26 {
+        let layout = num.create_pango_layout(Some(value));
+        let mut fd = layout.context().font_description().unwrap_or_default();
+        fd.set_absolute_size(px as f64 * gtk::pango::SCALE as f64);
+        fd.set_weight(gtk::pango::Weight::Semibold);
+        layout.set_font_description(Some(&fd));
+        if layout.pixel_size().0 <= SIZE - 2 * 36 - 8 {
+            break;
+        }
+        px -= 2;
+    }
+    let attrs = gtk::pango::AttrList::new();
+    attrs.insert(gtk::pango::AttrSize::new_size_absolute(px * gtk::pango::SCALE));
+    num.set_attributes(Some(&attrs));
+    inner.append(&num);
+    inner.append(&gtk::Label::builder().label(label_text).css_classes(["ring-label"]).justify(gtk::Justification::Center).wrap(true).build());
     o.add_overlay(&inner);
-    let b = vbox(8);
+    let b = vbox(0);
     b.add_css_class("ring-hero");
     b.append(&o);
-    b.append(&gtk::Label::builder().label(line).css_classes(["hero-line"]).build());
+    let l = gtk::Label::builder().label(line).css_classes(["hero-line"]).justify(gtk::Justification::Center).wrap(true).build();
+    b.append(&l);
     b.upcast()
 }
 
@@ -100,6 +168,11 @@ pub fn view(win: &Window) -> gtk::Widget {
         let s = st.clone();
         events::on(e, &col, move || fill(&s));
     }
+    crate::theme::on_change(|| {
+        if let Some(a) = RING.with(|r| r.upgrade()) {
+            a.queue_draw();
+        }
+    });
     let sc = scrolled(&col);
     // Typing anywhere on the agenda searches (with a keyboard).
     search.set_key_capture_widget(Some(&sc));

@@ -2,8 +2,6 @@
 <gresources>
   <gresource prefix="/com/vknxworks/DateCtrl">
     <file alias="style.css">style.css</file>
-    <file alias="theme-light.css">theme-light.css</file>
-    <file alias="theme-dark.css">theme-dark.css</file>
     <file alias="icons/scalable/actions/datectrl-bolt-symbolic.svg">icons/scalable/actions/datectrl-bolt-symbolic.svg</file>
     <file alias="icons/scalable/actions/datectrl-bug-symbolic.svg">icons/scalable/actions/datectrl-bug-symbolic.svg</file>
     <file alias="icons/scalable/actions/datectrl-code-symbolic.svg">icons/scalable/actions/datectrl-code-symbolic.svg</file>

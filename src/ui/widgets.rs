@@ -49,21 +49,31 @@ pub fn clear(b: &gtk::Box) {
 pub fn group(title: Option<&str>, footer: Option<&str>) -> adw::PreferencesGroup {
     let g = adw::PreferencesGroup::new();
     if let Some(t) = title {
-        g.set_title(&glib::markup_escape_text(t));
+        // CtrlSectionLabel: mono, upper case, in the muted tone.
+        g.set_title(&glib::markup_escape_text(&t.to_uppercase()));
     }
+    g.add_css_class("ctrl-group");
     if let Some(f) = footer {
         let l = label(f, &["dim-label", "caption"]);
         l.set_margin_top(8);
-        l.set_margin_start(6);
+        l.set_margin_start(16);
         l.set_margin_end(6);
         g.add(&l);
     }
     g
 }
 
+/// A row's icon in its small rounded tile (GroupRow: 36dp, 12dp corners, the raised tone).
+pub fn row_tile(name: &str) -> gtk::Image {
+    let i = gtk::Image::from_icon_name(name);
+    i.add_css_class("row-tile");
+    i.set_valign(gtk::Align::Center);
+    i
+}
+
 fn row_icon(row: &adw::ActionRow, name: Option<&str>, class: Option<&str>) {
     if let Some(n) = name {
-        let i = gtk::Image::from_icon_name(n);
+        let i = row_tile(n);
         if let Some(c) = class {
             i.add_css_class(c);
         }
@@ -107,10 +117,12 @@ pub fn switch_row(title: &str, subtitle: Option<&str>, icon_name: Option<&str>, 
         r.set_subtitle_lines(0);
     }
     if let Some(n) = icon_name {
-        r.add_prefix(&gtk::Image::from_icon_name(n));
+        r.add_prefix(&row_tile(n));
     }
     r.connect_active_notify(move |r| {
         if r.widget_name() != "quiet" {
+            // A light tick when flipped, like the system switches (islandToggle).
+            crate::app::haptic(if r.is_active() { "button-pressed" } else { "button-released" });
             on(r.is_active());
         }
     });
@@ -258,15 +270,71 @@ pub fn note(text: &str) -> gtk::Label {
 
 // ---------- Screens ----------
 
+/// A sub screen's top bar (ScreenTopBar / CtrlBackBar): a 44 square back button with a thin edge, then
+/// the title on the left (titleLarge) with an optional mono subtitle under it, and square actions on
+/// the right (pack_end).
+#[derive(Clone)]
+pub struct BackBar {
+    pub hb: adw::HeaderBar,
+    pub back: gtk::Button,
+    title: gtk::Label,
+    subtitle: gtk::Label,
+}
+
+impl BackBar {
+    /// [on_back]: None goes back a page (navigation.pop).
+    pub fn new(title: &str, on_back: Option<Box<dyn Fn()>>) -> BackBar {
+        Self::with_icon(title, "go-previous-symbolic", t("Back"), on_back)
+    }
+
+    pub fn with_icon(title: &str, icon_name: &str, tooltip: &str, on_back: Option<Box<dyn Fn()>>) -> BackBar {
+        let hb = adw::HeaderBar::builder().show_back_button(false).show_start_title_buttons(false).show_end_title_buttons(false).css_classes(["ctrl-backbar"]).build();
+        hb.set_title_widget(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        let back = gtk::Button::builder().icon_name(icon_name).tooltip_text(tooltip).css_classes(["square-button"]).valign(gtk::Align::Center).build();
+        back.update_property(&[gtk::accessible::Property::Label(tooltip)]);
+        match on_back {
+            Some(f) => {
+                back.connect_clicked(move |_| f());
+            }
+            None => back.set_action_name(Some("navigation.pop")),
+        }
+        hb.pack_start(&back);
+        let tl = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-title"]).build();
+        let sl = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["back-sub"]).visible(false).build();
+        let tb = vbox(0);
+        tb.set_valign(gtk::Align::Center);
+        tb.append(&tl);
+        tb.append(&sl);
+        hb.pack_start(&tb);
+        let me = BackBar { hb, back, title: tl, subtitle: sl };
+        me.set_title(title);
+        me
+    }
+
+    pub fn set_title(&self, text: &str) {
+        self.title.set_label(text);
+        self.title.set_visible(!text.is_empty());
+    }
+
+    #[allow(dead_code)]
+    pub fn set_subtitle(&self, text: &str) {
+        self.subtitle.set_label(text);
+        self.subtitle.set_visible(!text.is_empty());
+    }
+
+    pub fn pack_end(&self, w: &impl IsA<gtk::Widget>) {
+        self.hb.pack_end(w);
+    }
+}
+
 /// A pushed screen (ScreenTopBar): back button, title, square action buttons on the right.
 pub fn sub_page(title: &str, tag: &str, content: &impl IsA<gtk::Widget>, actions: Vec<gtk::Widget>) -> adw::NavigationPage {
     let tv = adw::ToolbarView::new();
-    let hb = adw::HeaderBar::new();
-    hb.set_title_widget(Some(&adw::WindowTitle::new(title, "")));
+    let bar = BackBar::new(title, None);
     for a in actions.into_iter().rev() {
-        hb.pack_end(&a);
+        bar.pack_end(&a);
     }
-    tv.add_top_bar(&hb);
+    tv.add_top_bar(&bar.hb);
     tv.set_content(Some(content));
     adw::NavigationPage::builder().title(title).tag(tag).child(&tv).build()
 }
@@ -276,7 +344,7 @@ pub fn list_group(title: Option<&str>, footer: Option<&str>) -> (gtk::Box, gtk::
     let b = vbox(8);
     if let Some(tl) = title {
         let l = ctrl_label(tl);
-        l.set_margin_start(4);
+        l.set_margin_start(16);
         l.set_margin_top(10);
         b.append(&l);
     }
@@ -288,15 +356,16 @@ pub fn list_group(title: Option<&str>, footer: Option<&str>) -> (gtk::Box, gtk::
     (b, lb)
 }
 
-/// The hero card (CtrlHeroCard): a mono label row on top ([label] left, [meta] right) and big content.
+/// The hero card (CtrlHeroCard): no box (Ctrl Tonal), a mono label row on top ([label] left, [meta]
+/// right) and big content, all in the text colour.
 pub fn hero_card(label_text: &str, meta: Option<&str>, content: &impl IsA<gtk::Widget>) -> gtk::Box {
     let b = vbox(12);
     b.add_css_class("hero-card");
     let top = hbox(8);
-    let l = gtk::Label::builder().label(label_text.to_uppercase()).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono-strong"]).build();
+    let l = gtk::Label::builder().label(label_text).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono-strong"]).build();
     top.append(&l);
     if let Some(m) = meta {
-        top.append(&gtk::Label::builder().label(m.to_uppercase()).css_classes(["mono-strong"]).build());
+        top.append(&gtk::Label::builder().label(m).css_classes(["mono-strong"]).build());
     }
     b.append(&top);
     b.append(content);

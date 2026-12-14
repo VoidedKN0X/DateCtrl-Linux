@@ -21,6 +21,16 @@ use gtk::{gio, glib};
 
 pub const APP_ID: &str = "com.vknxworks.DateCtrl";
 
+/// DATECTRL_TEST=1: a test instance with its own app id (com.vknxworks.DateCtrl.Test), keyring items
+/// and no autostart entry, so it never talks to a running DateCtrl or touches its data.
+pub fn test_mode() -> bool {
+    std::env::var("DATECTRL_TEST").as_deref() == Ok("1")
+}
+
+pub fn app_id() -> &'static str {
+    if test_mode() { "com.vknxworks.DateCtrl.Test" } else { APP_ID }
+}
+
 const USAGE: &str = "Usage: datectrl [options] [FILE.ics | webcal://… ]
 
   FILE.ics, file://…        import the events in an iCalendar file
@@ -42,7 +52,7 @@ fn main() -> glib::ExitCode {
     }
     let _ = rt::rt();
     gio::resources_register_include!("datectrl.gresource").expect("bundled resources");
-    let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
+    let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
         app::set(app);
         events::init();
@@ -50,8 +60,7 @@ fn main() -> glib::ExitCode {
             gtk::IconTheme::for_display(&display).add_resource_path("/com/vknxworks/DateCtrl/icons");
         }
         let s = data::settings::load();
-        theme::init("/com/vknxworks/DateCtrl", &s.theme);
-        theme::set_options(s.system_accent, s.reduce_transparency);
+        theme::init("/com/vknxworks/DateCtrl", &s.theme, s.wallpaper_colour, s.reduce_transparency);
         install_actions(app);
         // Kept running while reminders are on (--background).
         bg::update();

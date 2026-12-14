@@ -288,13 +288,11 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     }
     // Header: Cancel and Save, no back arrow (Android's close and check).
     let tv = adw::ToolbarView::new();
-    let hb = adw::HeaderBar::builder().show_back_button(false).build();
     let title = if ed.original.is_none() { t("New event") } else { t("Edit event") };
-    hb.set_title_widget(Some(&adw::WindowTitle::new(title, "")));
-    let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(t("Cancel")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
-    hb.pack_start(&close);
-    hb.pack_end(&save_btn);
-    tv.add_top_bar(&hb);
+    let bar = BackBar::with_icon(title, "window-close-symbolic", t("Cancel"), Some(Box::new(|| {})));
+    let close = bar.back.clone();
+    bar.pack_end(&save_btn);
+    tv.add_top_bar(&bar.hb);
     tv.set_content(Some(&scrolled(&col)));
     let page = adw::NavigationPage::builder().title(title).tag("edit").child(&tv).can_pop(false).build();
     ed.page.replace(Some(page.clone()));

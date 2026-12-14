@@ -1,64 +1,111 @@
-/* Ctrl series look (VKNXWorks), from the Android app's Theme.kt. Colours come from theme-light.css / theme-dark.css. */
-/* Shapes: cards 22, hero 30, controls 14-16. */
-.card, list.boxed-list, .boxed-list { border-radius: 22px; }
-button:not(.circular):not(.flat):not(.pill):not(.chip) { border-radius: 14px; }
-entry, .entry { border-radius: 14px; }
+/* Ctrl Tonal (VKNXWorks), from the Android app's Theme.kt, Tonal.kt, Island.kt, Pulse.kt and Ctrl.kt.
+   The colours are CSS variables written by src/theme.rs from the tones of one colour (DateCtrl's indigo
+   or the phone's accent colour). */
+/* Shapes: cards and grouped lists 28 (Island), event cards 22, controls 14, fields 16, dialogs 30. */
+.card, list.boxed-list, .boxed-list { border-radius: 28px; background: var(--card-bg-color); border: none; box-shadow: none; }
+list.boxed-list > row { border-color: var(--ctrl-divider); }
+/* An account's calendars: an edge in the raised tone, no fill. */
+list.boxed-list.outline-list { background: transparent; box-shadow: inset 0 0 0 1px var(--ctrl-divider); }
+button:not(.circular):not(.flat):not(.pill):not(.chip):not(.ctrl-tab):not(.month-cell) { border-radius: 14px; }
+entry, .entry { border-radius: 16px; }
 .dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
-/* The floating tab bar: flat glass (92%) with a hairline border, no blur or shadow. */
+/* Settings groups (Group): the label 16 in from the card's edge, the footer too. */
+preferencesgroup.ctrl-group > box > box.header { margin-left: 16px; margin-right: 16px; }
+preferencesgroup.ctrl-group > box > box.header label { font-family: monospace; font-weight: 400; font-size: 11px; letter-spacing: 1.5px; color: var(--ctrl-muted); }
+preferencesgroup.ctrl-group > box > label.caption { margin-left: 16px; }
+/* Row icons in small rounded tiles (GroupRow: 36, corners 12, icon 18, in the text colour). */
+image.row-tile { min-width: 36px; min-height: 36px; border-radius: 12px; background: var(--ctrl-raised); -gtk-icon-size: 18px; color: var(--window-fg-color); margin-right: 2px; }
+/* Switches (CtrlSwitch): 52 by 32, one solid accent when on with a white knob, the off tones when off. */
+switch { min-width: 44px; min-height: 24px; padding: 4px; border-radius: 999px; border: none; box-shadow: none; background: var(--ctrl-switch-off); }
+switch:checked { background: var(--accent-bg-color); }
+switch > slider { min-width: 24px; min-height: 24px; margin: 0; border-radius: 999px; border: none; box-shadow: none; background: var(--ctrl-knob-off); }
+switch:checked > slider { background: #FFFFFF; }
+switch:disabled { opacity: 0.45; }
+/* Dialogs (surface, 30) and menus (surface, 16, no shadow). */
+dialog.alert > .dialog-contents, dialog.alert floating-sheet, dialog.alert > sheet { border-radius: 30px; }
+popover > contents { border-radius: 16px; box-shadow: none; border: 1px solid var(--ctrl-surface); }
+/* Main buttons (CtrlButton): the strong accent tone, fully round. */
+button.suggested-action { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
+progressbar > trough { background: var(--ctrl-track); }
+progressbar > trough > progress { background: var(--accent-bg-color); }
+
+/* The floating tab bar (CtrlBottomBar): a pill only as wide as its tabs, 60 tall, above the bottom, in
+   the bar tone (42% see-through, solid with "Reduce transparency") with a thin edge and a soft shadow. */
 .ctrl-tabbar {
-  margin: 0 20px 14px 20px;
+  margin: 0 20px 20px 20px;
+  padding: 0 6px;
+  min-height: 60px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card-bg-color) 92%, transparent);
-  border: 1px solid var(--ctrl-border);
-  box-shadow: none;
+  background: var(--ctrl-bar);
+  border: 1px solid var(--ctrl-bar-edge);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
-.ctrl-tabbar viewswitcher button { border-radius: 999px; }
-.ctrl-tabbar viewswitcher button:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.ctrl-tab { min-width: 48px; min-height: 48px; padding: 0 14px; margin: 6px 0; border-radius: 999px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
+.ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 18px; }
+.ctrl-tab-label { font-weight: 600; font-size: 14px; }
 .tab-content > viewport > clamp > box { margin-bottom: 96px; }
 
+/* Sub screen top bars (ScreenTopBar): a 44 square back button with a thin edge, the title on the left
+   (titleLarge: 18, semibold), square actions on the right. */
+headerbar.ctrl-backbar { padding: 12px 12px 8px 12px; min-height: 52px; background: var(--window-bg-color); box-shadow: none; }
+headerbar.ctrl-backbar .start > .square-button { margin-right: 14px; }
+headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
+headerbar.ctrl-backbar .end { border-spacing: 8px; }
+.back-title { font-size: 18px; font-weight: 600; }
+.back-sub { font-family: monospace; font-size: 12px; color: var(--ctrl-muted); }
+
 /* DateCtrl */
+/* CtrlWordmark: "DateCtrl", titleSmall in the muted tone. */
 .wordmark { font-weight: 600; font-size: 14px; color: var(--ctrl-muted); margin-left: 8px; }
-.tab-title { font-size: 26px; font-weight: 600; }
-.ctrl-label { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: var(--ctrl-muted); }
-.mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; }
-.mono-strong { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; }
+/* TabTitle: headlineSmall, semibold. */
+.tab-title { font-size: 24px; font-weight: 600; }
+/* Section labels (CtrlType.Label): the system monospace font, 11, upper case, muted. */
+.ctrl-label { font-family: monospace; font-weight: 400; font-size: 11px; letter-spacing: 1.5px; color: var(--ctrl-muted); }
+.mono { font-family: monospace; font-size: 12px; }
+.mono-strong { font-family: monospace; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; }
 .accent { color: var(--accent-color); }
 .warning-text { color: var(--ctrl-warning); }
 .caption-heading { font-size: 12px; font-weight: 600; }
+/* CtrlAvatar: 44, control corners, the accent badge while the app lock is on. */
 .profile-button { min-width: 44px; min-height: 44px; padding: 0; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
 .profile-badge { min-width: 10px; min-height: 10px; border-radius: 4px; background: var(--accent-bg-color); margin: 2px; }
-.accent-button { background: var(--accent-bg-color); color: var(--accent-fg-color); min-height: 48px; font-weight: 600; }
-.accent-button:disabled { background: var(--ctrl-raised); color: var(--ctrl-muted); }
-.outline-button { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); min-height: 44px; font-weight: 600; }
+.accent-button { background: var(--ctrl-strong); color: var(--ctrl-on-strong); min-height: 56px; font-weight: 600; border-radius: 999px; }
+.accent-button:disabled { background: var(--ctrl-raised); color: var(--ctrl-inactive); }
+.outline-button { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); min-height: 48px; font-weight: 600; border-radius: 999px; }
 .danger-icon { color: var(--error-color); }
-.square-button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 1px solid var(--ctrl-border); }
+/* CtrlSquareButton: 44, control corners, the surface tone with an edge in the highest tone. */
+.square-button { min-width: 44px; min-height: 44px; padding: 0; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
 .square-button:disabled { opacity: 0.4; }
 .warning-card { background: var(--card-bg-color); border: 1px solid color-mix(in srgb, var(--ctrl-warning) 45%, transparent); border-radius: 16px; padding: 12px 14px; }
 .warning-icon { color: var(--ctrl-warning); }
-.message-tile { min-width: 72px; min-height: 72px; border-radius: 24px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); }
+.message-tile { min-width: 72px; min-height: 72px; border-radius: 24px; background: var(--card-bg-color); }
 .avatar-tile { border-radius: 22px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 68px; min-height: 68px; }
 .footer-badges { font-weight: 700; font-size: 0.75em; letter-spacing: 1.5px; color: var(--ctrl-muted); }
 /* Cards, stats and rows */
-.ctrl-card { background: var(--card-bg-color); border-radius: 22px; padding: 16px; }
-button.card-button { padding: 16px; font-weight: normal; border-radius: 22px; }
+.ctrl-card { background: var(--card-bg-color); border-radius: 28px; padding: 16px; }
+button.card-button { padding: 16px; font-weight: normal; border-radius: 28px; }
 button.card-button:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, var(--window-fg-color)); }
 .stat-tile { padding: 14px 16px; }
 .stat-value { font-size: 19px; font-weight: 600; font-feature-settings: "tnum"; }
 .status-text { color: var(--accent-color); }
-.status-dot { min-width: 8px; min-height: 8px; border-radius: 2px; background: var(--accent-bg-color); }
+.status-dot { min-width: 8px; min-height: 8px; border-radius: 999px; background: var(--accent-bg-color); }
 .status-tag.warning .status-text { color: var(--ctrl-warning); }
 .status-tag.warning .status-dot { background: var(--ctrl-warning); }
 .status-tag.error .status-text { color: var(--error-color); }
 .status-tag.error .status-dot { background: var(--error-color); }
 .status-tag.inactive .status-text { color: var(--ctrl-muted); }
 .status-tag.inactive .status-dot { background: var(--ctrl-muted); }
-.row-value { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 600; }
+.row-value { font-family: monospace; font-size: 12px; font-weight: 600; }
+/* CtrlHeroCard: no box, the label row over the content, all in the text colour. */
 .hero-card { padding: 8px 4px; }
-button.hero-button { padding: 0; font-weight: normal; border-radius: 22px; }
-.readout { font-size: 30px; font-weight: 600; letter-spacing: -1px; font-feature-settings: "tnum"; }
-.ring-hero { padding: 10px 8px; }
-button.ring-button { padding: 0; font-weight: normal; border-radius: 28px; }
-.hero-line { font-size: 17px; margin-top: 4px; }
+.hero-title { font-size: 30px; font-weight: 700; letter-spacing: -0.9px; }
+.hero-time { font-size: 16px; font-weight: 600; }
+button.hero-button { padding: 0; font-weight: normal; border-radius: 28px; }
+/* PulseRingHero: the day big inside the ring (56, semibold, tight), "Today" under it, the line below. */
+.ring-hero { padding: 10px 8px 4px 8px; }
+.ring-number { font-size: 56px; font-weight: 600; letter-spacing: -2px; font-feature-settings: "tnum"; }
+.ring-label { font-size: 15px; color: var(--ctrl-muted); }
+.hero-line { font-size: 17px; margin-top: 14px; }
 /* Forms */
 .field { background: var(--card-bg-color); border: 1px solid var(--ctrl-border); border-radius: 16px; padding: 8px 14px; min-height: 44px; }
 .field-label { font-size: 12px; color: var(--ctrl-muted); }
@@ -73,40 +120,41 @@ button.picker:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, v
 .brand { font-weight: 700; font-size: 0.75em; letter-spacing: 2px; color: var(--ctrl-muted); }
 .pin-dots { font-size: 28px; letter-spacing: 8px; }
 .pin-key { min-width: 72px; min-height: 56px; font-size: 22px; border-radius: 999px; }
-/* The month grid */
-.weekday { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
-.week-number { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 10px; color: var(--ctrl-muted); }
-button.month-cell { min-height: 46px; margin: 2px; padding: 0; border-radius: 14px; background: transparent; box-shadow: none; font-weight: normal; }
+/* The month grid: days as pills, the chosen one filled with the accent, today with an accent edge. */
+.weekday { font-family: monospace; font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.week-number { font-family: monospace; font-size: 10px; color: var(--ctrl-inactive); }
+button.month-cell { min-height: 46px; margin: 2px; padding: 0; border-radius: 999px; background: transparent; box-shadow: none; font-weight: normal; }
 button.month-cell .day-num { font-size: 15px; }
-button.month-cell.out .day-num { color: var(--ctrl-muted); }
+button.month-cell.out .day-num { color: var(--ctrl-inactive); }
 button.month-cell.today { box-shadow: inset 0 0 0 1px var(--accent-bg-color); }
 button.month-cell.today .day-num { color: var(--accent-color); font-weight: 600; }
 button.month-cell.selected { background: var(--accent-bg-color); }
 button.month-cell.selected .day-num { color: var(--accent-fg-color); font-weight: 600; }
 button.month-cell.selected .dot { background-color: var(--accent-fg-color); }
-.dot { min-width: 5px; min-height: 5px; border-radius: 2px; }
-.color-dot { border-radius: 5px; }
+.dot { min-width: 5px; min-height: 5px; border-radius: 999px; }
+.color-dot { border-radius: 999px; }
 .color-bar { border-radius: 2px; }
-/* An event on a day */
-button.event-card { padding: 12px 14px; min-height: 40px; border-radius: 22px; background: var(--card-bg-color); font-weight: normal; }
-button.event-card:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, var(--window-fg-color)); }
+/* An event on a day (InstanceRow): an edge in the raised tone, no fill, 22 corners. */
+button.event-card { padding: 12px 14px; min-height: 40px; border-radius: 22px; background: transparent; box-shadow: inset 0 0 0 1px var(--ctrl-divider); font-weight: normal; }
+button.event-card:hover { background: alpha(var(--window-fg-color), 0.04); }
 .event-title { font-size: 16px; font-weight: 600; }
 .event-title.declined { color: var(--ctrl-muted); }
 row.hidden-calendar .title { color: var(--ctrl-muted); }
 /* Forms */
 entry.search-field, entry.form-entry { min-height: 48px; border-radius: 16px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0 12px; }
 textview.form-text, textview.form-text text { background: transparent; font-size: 15px; }
-button.chip { border-radius: 12px; min-height: 36px; padding: 0 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); font-weight: 600; }
-button.chip:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
-button.color-chip { min-width: 32px; min-height: 32px; padding: 0; border-radius: 10px; color: #000; }
+/* Chips: fully round, the strong tone when chosen. */
+button.chip { border-radius: 999px; min-height: 36px; padding: 0 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); font-weight: 600; }
+button.chip:checked { background: var(--ctrl-strong); color: var(--ctrl-on-strong); border-color: transparent; }
+button.color-chip { min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; color: #000; }
 button.color-chip.on { box-shadow: inset 0 0 0 2px var(--window-fg-color); }
 row.error-row .title { color: var(--error-color); }
 row.accent-row .title, row.accent-row image { color: var(--accent-color); }
 .destructive-text { color: var(--error-color); }
 .error { color: var(--error-color); }
 spinbutton.time-spin { font-size: 28px; min-width: 72px; }
-button.square-button.accent { color: var(--accent-color); }
+button.square-button.accent { background: var(--ctrl-strong); color: var(--ctrl-on-strong); border-color: transparent; }
 button.picker-cell { min-height: 38px; margin: 1px; font-size: 15px; }
-button.picker-cell.out { color: var(--ctrl-muted); }
+button.picker-cell.out { color: var(--ctrl-inactive); }
 button.picker-cell.today { color: var(--accent-color); }
 button.picker-cell.selected { color: var(--accent-fg-color); }

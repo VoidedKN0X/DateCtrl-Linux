@@ -118,11 +118,11 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     foot.append(&gtk::Label::builder().label(f("DateCtrl {version} · VKNXWorks", &[("version", &env!("CARGO_PKG_VERSION"))])).css_classes(["mono", "dim-label"]).build());
     col.append(&foot);
 
-    // A close button and a mono PROFILE label, like every Ctrl app's profile page.
+    // A close button and a mono PROFILE label in the middle, like every Ctrl app's profile page.
     let tv = adw::ToolbarView::new();
-    let hb = adw::HeaderBar::new();
-    hb.set_title_widget(Some(&ctrl_label(t("Profile"))));
-    tv.add_top_bar(&hb);
+    let bar = BackBar::with_icon("", "window-close-symbolic", t("Back"), None);
+    bar.hb.set_title_widget(Some(&ctrl_label(t("Profile"))));
+    tv.add_top_bar(&bar.hb);
     tv.set_content(Some(&scrolled(&col)));
     adw::NavigationPage::builder().title(t("You")).tag("you").child(&tv).build()
 }
