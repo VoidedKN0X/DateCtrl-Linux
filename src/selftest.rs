@@ -40,6 +40,14 @@ async fn steps(cal: &str) -> bool {
     for c in &cals {
         println!("calendar {} | {} | account '{}' | local {} | writable {} | visible {} | #{:06x}", c.uid, c.name, c.account, c.local, c.writable, c.visible, c.color);
     }
+    if cal == "-" {
+        // Only list what's there (to check what the app saved).
+        for i in store::instances(crate::cal::time::now_ms() - 2 * 86_400_000, crate::cal::time::now_ms() + 60 * 86_400_000) {
+            let e = store::event(&i.r);
+            println!("  {} | {} | {} | rem {:?} | rule {:?}", crate::fmt::time_range(i.begin, i.end, i.all_day), i.title, i.location, e.as_ref().map(|e| e.reminders.clone()), e.as_ref().and_then(|e| e.rrule.clone()));
+        }
+        return true;
+    }
     all &= check("test calendar is there and writable", cals.iter().any(|c| c.uid == cal && c.writable));
     let z = Zone::local();
     let today = z.today();
@@ -114,6 +122,12 @@ async fn steps(cal: &str) -> bool {
     }
     // Search.
     all &= check("search finds the dentist by place", store::search("ghent", 10).iter().any(|i| i.title == "Dentist"));
+    // The default calendar app, only with a throwaway config folder.
+    if std::env::var("XDG_CONFIG_HOME").is_ok_and(|c| c.starts_with("/tmp/")) {
+        let before = crate::ui::settings::is_default();
+        all &= check("make DateCtrl the default calendar app", crate::ui::settings::make_default());
+        all &= check(&format!("now the default (was {before})"), crate::ui::settings::is_default());
+    }
     println!("{}", if all { "ALL OK" } else { "SOME FAILED" });
     all
 }

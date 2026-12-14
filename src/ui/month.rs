@@ -101,8 +101,15 @@ pub fn view(win: &Window) -> gtk::Widget {
     }
     {
         let s = st.clone();
-        st.carousel.connect_page_changed(move |_, idx| {
-            if s.rebuilding.get() || idx == 1 {
+        st.carousel.connect_page_changed(move |c, idx| {
+            // While the pages are being replaced, only the middle one coming into view counts.
+            if s.rebuilding.get() {
+                if idx == 1 {
+                    s.rebuilding.set(false);
+                }
+                return;
+            }
+            if idx == 1 || !c.is_mapped() {
                 return;
             }
             let s2 = s.clone();
@@ -118,6 +125,18 @@ pub fn view(win: &Window) -> gtk::Widget {
         });
     }
     {
+        // Built while hidden (under the lock screen): the middle page is scrolled to once shown.
+        let s = st.clone();
+        st.carousel.connect_map(move |c| {
+            if s.rebuilding.get() {
+                let mid = s.pages.borrow().get(1).cloned();
+                if let Some(mid) = mid {
+                    c.scroll_to(&mid, false);
+                }
+            }
+        });
+    }
+    {
         let s = st.clone();
         win.set_select_day(Rc::new(move |d: Date| {
             if d.first_of_month() != s.shown.get() {
@@ -130,6 +149,19 @@ pub fn view(win: &Window) -> gtk::Widget {
         }));
     }
     rebuild(&st);
+    // For checking on a device: DATECTRL_SWIPE=-1|1 swipes to the month before or after, twice.
+    if let Some(dir) = std::env::var("DATECTRL_SWIPE").ok().and_then(|v| v.parse::<i32>().ok()) {
+        let s = st.clone();
+        let n = Cell::new(0);
+        glib::timeout_add_local(std::time::Duration::from_millis(1500), move || {
+            let page = s.pages.borrow().get(if dir < 0 { 0 } else { 2 }).cloned();
+            if let Some(p) = page {
+                s.carousel.scroll_to(&p, true);
+            }
+            n.set(n.get() + 1);
+            if n.get() < 2 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
+        });
+    }
     let sc = scrolled(&col);
     for e in [Event::Data, Event::Settings] {
         let s = st.clone();
@@ -193,7 +225,9 @@ fn rebuild(s: &Rc<State>) {
         if let Some(mid) = mid {
             s2.carousel.scroll_to(&mid, false);
         }
-        s2.rebuilding.set(false);
+        if (s2.carousel.position() - 1.0).abs() < 0.01 {
+            s2.rebuilding.set(false);
+        }
     });
     mark_selected(s);
     fill_day(s);

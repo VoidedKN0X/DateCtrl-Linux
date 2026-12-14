@@ -96,8 +96,8 @@ row.hidden-calendar .title { color: var(--ctrl-muted); }
 /* Forms */
 entry.search-field, entry.form-entry { min-height: 48px; border-radius: 16px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0 12px; }
 textview.form-text, textview.form-text text { background: transparent; font-size: 15px; }
-togglebutton.chip { border-radius: 12px; min-height: 36px; padding: 0 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); font-weight: 600; }
-togglebutton.chip:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
+button.chip { border-radius: 12px; min-height: 36px; padding: 0 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); font-weight: 600; }
+button.chip:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); border-color: var(--accent-bg-color); }
 button.color-chip { min-width: 32px; min-height: 32px; padding: 0; border-radius: 10px; color: #000; }
 button.color-chip.on { box-shadow: inset 0 0 0 2px var(--window-fg-color); }
 row.error-row .title { color: var(--error-color); }
@@ -106,3 +106,7 @@ row.accent-row .title, row.accent-row image { color: var(--accent-color); }
 .error { color: var(--error-color); }
 spinbutton.time-spin { font-size: 28px; min-width: 72px; }
 button.square-button.accent { color: var(--accent-color); }
+button.picker-cell { min-height: 38px; margin: 1px; font-size: 15px; }
+button.picker-cell.out { color: var(--ctrl-muted); }
+button.picker-cell.today { color: var(--accent-color); }
+button.picker-cell.selected { color: var(--accent-fg-color); }

@@ -219,6 +219,10 @@ pub fn edit_event(win: &Window, r: EventRef, begin: i64) {
 // ---------- The form ----------
 
 pub fn open_editor(win: &Window, original: Option<Event>, begin: i64, initial: Draft) {
+    open_editor_rc(win, original, begin, initial);
+}
+
+fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Draft) -> Rc<Ed> {
     let zone = initial.zone();
     let original_repeat = Repeat::of(initial.rrule.as_deref());
     let original_custom = RepeatRule::parse(initial.rrule.as_deref(), &zone);
@@ -313,9 +317,15 @@ pub fn open_editor(win: &Window, original: Option<Event>, begin: i64, initial: D
     }
     render(&ed);
     win.push(&page);
+    // For checking on a device: DATECTRL_AUTOSAVE=1 saves the editor after 3 seconds.
+    if std::env::var_os("DATECTRL_AUTOSAVE").is_some() {
+        let e = ed.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_secs(3), move || save(&e, true));
+    }
     if ed.original.is_none() && initial.title.is_empty() {
         title_entry.grab_focus();
     }
+    ed
 }
 
 fn finish(ed: &Rc<Ed>) {
@@ -369,8 +379,9 @@ fn render(ed: &Rc<Ed>) {
         let here = Zone::local();
         let sub = (z.offset_at(d.start) != here.offset_at(d.start)).then(|| f("On this phone: {start} – {end}", &[("start", &crate::fmt::time(d.start, &here)), ("end", &crate::fmt::time(d.end, &here))]));
         let e = ed.clone();
-        let r = nav_row(t("Time zone"), sub.as_deref(), Some("web-browser-symbolic"), move || pick_zone(&e));
-        r.add_suffix(&gtk::Label::builder().label(zone_label(&z, d.start)).css_classes(["row-value"]).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(16).build());
+        let r = action_row(t("Time zone"), sub.as_deref(), Some("web-browser-symbolic"), move || pick_zone(&e));
+        r.add_suffix(&gtk::Label::builder().label(zone_label(&z, d.start)).css_classes(["row-value"]).ellipsize(gtk::pango::EllipsizeMode::Start).max_width_chars(22).build());
+        r.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         g.add(&r);
     }
     if !ed.is_exception() {
@@ -403,12 +414,15 @@ fn render(ed: &Rc<Ed>) {
     let sub = cal.as_ref().map(|c| c.name.clone()).or_else(|| ws.is_empty().then(|| t("My calendar (made on this phone)").to_string()));
     let r = if can_pick {
         let e = ed.clone();
-        nav_row(t("Calendar"), sub.as_deref(), Some("datectrl-layers-symbolic"), move || pick_calendar(&e))
+        action_row(t("Calendar"), sub.as_deref(), Some("datectrl-layers-symbolic"), move || pick_calendar(&e))
     } else {
         row(t("Calendar"), sub.as_deref(), Some("datectrl-layers-symbolic"))
     };
     if let Some(c) = &cal {
         r.add_suffix(&color_dot(c.color, 14));
+    }
+    if can_pick {
+        r.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
     }
     g.add(&r);
     ed.cal_box.append(&g);
@@ -551,24 +565,84 @@ fn change_zone(d: &mut Draft, z: &Zone) {
 
 // ---------- Pickers ----------
 
-/// A date picker (DateDialog).
+/// A date picker (DateDialog): a month at a time in the phone's language, starting on the week
+/// start from Settings.
 pub fn date_dialog(parent: &impl IsA<gtk::Widget>, initial: Date, on: impl Fn(Date) + 'static) {
-    let cal = gtk::Calendar::new();
-    cal.set_year(initial.y);
-    cal.set_month(initial.m as i32 - 1);
-    cal.set_day(initial.d as i32);
+    let picked = Rc::new(Cell::new(initial));
+    let shown = Rc::new(Cell::new(initial.first_of_month()));
+    let title = gtk::Label::builder().hexpand(true).css_classes(["title-4"]).build();
+    let prev = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Previous month")).css_classes(["flat"]).build();
+    let next = gtk::Button::builder().icon_name("go-next-symbolic").tooltip_text(t("Next month")).css_classes(["flat"]).build();
+    let head = hbox(4);
+    head.append(&prev);
+    head.append(&title);
+    head.append(&next);
+    let grid = gtk::Grid::builder().row_homogeneous(true).column_homogeneous(true).build();
+    let content = vbox(6);
+    content.append(&head);
+    content.append(&grid);
+    let fill: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::default();
+    let f: Rc<dyn Fn()> = {
+        let (picked, shown, title, grid, fill2) = (picked.clone(), shown.clone(), title.clone(), grid.clone(), fill.clone());
+        Rc::new(move || {
+            while let Some(c) = grid.first_child() {
+                grid.remove(&c);
+            }
+            let m = shown.get();
+            title.set_label(&format!("{} {}", crate::fmt::month_name(m.m), m.y));
+            let first_wd = settings::load().week_start.first_day();
+            for i in 0..7u32 {
+                let wd = (first_wd - 1 + i) % 7 + 1;
+                let l = gtk::Label::builder().label(crate::fmt::day_narrow(wd)).css_classes(["weekday"]).build();
+                if wd >= 6 {
+                    l.add_css_class("dim-label");
+                }
+                grid.attach(&l, i as i32, 0, 1, 1);
+            }
+            let start = m.add_days(-((m.weekday() as i64 - first_wd as i64).rem_euclid(7)));
+            let today = Zone::local().today();
+            for k in 0..42 {
+                let day = start.add_days(k);
+                let b = gtk::Button::builder().label(day.d.to_string()).css_classes(["month-cell", "picker-cell"]).build();
+                if day.first_of_month() != m {
+                    b.add_css_class("out");
+                }
+                if day == today {
+                    b.add_css_class("today");
+                }
+                if day == picked.get() {
+                    b.add_css_class("selected");
+                }
+                let (p2, s2, f3) = (picked.clone(), shown.clone(), fill2.clone());
+                b.connect_clicked(move |_| {
+                    p2.set(day);
+                    s2.set(day.first_of_month());
+                    if let Some(f) = f3.borrow().clone() {
+                        f();
+                    }
+                });
+                grid.attach(&b, (k % 7) as i32, (k / 7 + 1) as i32, 1, 1);
+            }
+        })
+    };
+    fill.replace(Some(f.clone()));
+    f();
+    for (b, delta) in [(prev, -1i64), (next, 1)] {
+        let (shown, f) = (shown.clone(), f.clone());
+        b.connect_clicked(move |_| {
+            shown.set(shown.get().add_months(delta));
+            f();
+        });
+    }
     let d = adw::AlertDialog::new(None, None);
-    d.set_extra_child(Some(&cal));
+    d.set_extra_child(Some(&content));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("OK"))]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
     d.connect_response(None, move |_, r| {
         if r == "ok" {
-            let dt = cal.date();
-            if let Some(x) = Date::new(dt.year(), dt.month() as u32, dt.day_of_month() as u32) {
-                on(x);
-            }
+            on(picked.get());
         }
     });
     d.present(Some(parent));
@@ -1054,5 +1128,26 @@ fn save(ed: &Rc<Ed>, all: bool) {
             e.save_btn.set_sensitive(true);
             e.win.toast(t("Couldn't save it"));
         }
+    });
+}
+
+/// For checking the editor's sheets on a device (DATECTRL_PAGE=editor:<what>): a new event with
+/// the repeat, custom repeat, time zone, reminder, custom reminder, date or time picker open.
+pub fn test_dialog(win: &Window, what: &str) {
+    let ed = open_editor_rc(win, None, 0, new_draft(Zone::local().today()));
+    let e = ed.clone();
+    let what = what.to_string();
+    glib::timeout_add_local_once(std::time::Duration::from_millis(500), move || match what.as_str() {
+        "repeat" => pick_repeat(&e),
+        "custom" => {
+            let day = e.start_day(&e.d.borrow());
+            repeat_sheet(&e.win, RepeatRule::new(Freq::Weekly), day, |_| {});
+        }
+        "zone" => pick_zone(&e),
+        "reminder" => add_reminder(&e),
+        "customreminder" => custom_reminder(&e.win, |_| {}),
+        "date" => pick_date(&e, true),
+        "time" => pick_time(&e, true),
+        _ => {}
     });
 }

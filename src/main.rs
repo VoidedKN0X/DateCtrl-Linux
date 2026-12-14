@@ -179,4 +179,7 @@ fn install_actions(app: &adw::Application) {
         }
     });
     app.add_action(&dismiss);
+    let clear = gio::SimpleAction::new("clear-reminders", None);
+    clear.connect_activate(|_, _| reminders::clear_shown());
+    app.add_action(&clear);
 }

@@ -95,7 +95,7 @@ pub fn is_default() -> bool {
     gio::AppInfo::default_for_type(CALENDAR_TYPES[0], false).map(|a| a.id().map(|i| i.as_str() == DESKTOP_ID).unwrap_or(false)).unwrap_or(false)
 }
 
-fn make_default() -> bool {
+pub fn make_default() -> bool {
     let Some(app) = gio::AppInfo::all().into_iter().find(|a| a.id().is_some_and(|i| i.as_str() == DESKTOP_ID)) else { return false };
     CALENDAR_TYPES.iter().all(|ty| app.set_as_default_for_type(ty).is_ok())
 }

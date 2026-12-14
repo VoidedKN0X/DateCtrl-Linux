@@ -163,7 +163,12 @@ pub fn tick() {
         }
     }
     st.last_check = now;
+    // The next thing due before the next regular check gets a timer of its own (on time).
+    let next = upcoming(now).iter().map(|d| d.at).chain(st.snoozes.iter().map(|s| s.at)).filter(|t| *t > now).min();
     save(&st);
+    if let Some(n) = next.filter(|n| *n - now < 20_000) {
+        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis((n - now + 200) as u64), tick);
+    }
 }
 
 fn notification_id(key: &str, begin: i64) -> String {
@@ -261,6 +266,15 @@ pub fn snoozes() -> Vec<Snooze> {
     load().snoozes
 }
 
+/// Takes away every reminder on screen (app.clear-reminders, for checks on a device).
+pub fn clear_shown() {
+    let mut st = load();
+    for id in std::mem::take(&mut st.shown) {
+        crate::app::withdraw(&id);
+    }
+    save(&st);
+}
+
 /// "Forgot PIN?" resets DateCtrl's own files: notifications and snoozes go too.
 pub fn reset() {
     let st = load();
@@ -279,5 +293,12 @@ pub fn test_now() {
         let mut st = load();
         show(&i, &mut st);
         save(&st);
+        // Taken away again after a few seconds, so a check leaves nothing behind.
+        let key = i.r.key();
+        gtk::glib::timeout_add_seconds_local_once(6, move || {
+            let mut st = load();
+            withdraw(&key, i.begin, &mut st);
+            save(&st);
+        });
     }
 }

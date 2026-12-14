@@ -91,12 +91,19 @@ pub fn view(win: &Window) -> gtk::Widget {
             }));
         });
     }
+    // For checking on a device: DATECTRL_SEARCH=<text> starts with that search.
+    if let Ok(q) = std::env::var("DATECTRL_SEARCH") {
+        search.set_text(&q);
+    }
     fill(&st);
     for e in [Event::Data, Event::Settings] {
         let s = st.clone();
         events::on(e, &col, move || fill(&s));
     }
-    scrolled(&col).upcast()
+    let sc = scrolled(&col);
+    // Typing anywhere on the agenda searches (with a keyboard).
+    search.set_key_capture_widget(Some(&sc));
+    sc.upcast()
 }
 
 fn day_header(text: &str) -> gtk::Label {

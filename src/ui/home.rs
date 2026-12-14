@@ -104,7 +104,14 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     if let Ok(p) = std::env::var("DATECTRL_PAGE") {
         unsafe { std::env::remove_var("DATECTRL_PAGE") };
         let w = win.clone();
-        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || crate::ui::you::open_named(&w, &p));
+        // After unlocking, when the app lock is on.
+        gtk::glib::timeout_add_local(std::time::Duration::from_millis(600), move || {
+            if crate::data::lock::enabled() && crate::data::lock::is_locked() {
+                return gtk::glib::ControlFlow::Continue;
+            }
+            crate::ui::you::open_named(&w, &p);
+            gtk::glib::ControlFlow::Break
+        });
     }
     adw::NavigationPage::builder().title("DateCtrl").tag("home").child(&overlay).build()
 }

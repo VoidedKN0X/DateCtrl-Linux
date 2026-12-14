@@ -45,6 +45,8 @@ pub fn open_named(w: &Window, name: &str) {
                     }
                 }
                 "import" | "webcal" | "day" => w.open_action(n),
+                "editor" => crate::ui::edit::test_dialog(w, rest),
+                "calendar" => crate::ui::calendars::test_dialog(w, rest),
                 _ => {}
             }
         }

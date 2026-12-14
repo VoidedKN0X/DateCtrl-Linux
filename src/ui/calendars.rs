@@ -263,3 +263,9 @@ pub fn subscribe(win: &Window, url: &str) {
     d.present(Some(win.widget()));
     auto_respond(&d);
 }
+
+/// For checking on a device (DATECTRL_PAGE=calendar:new|edit): the calendar dialog.
+pub fn test_dialog(win: &Window, what: &str) {
+    let existing = if what == "edit" { store::calendars().into_iter().find(|c| c.local) } else { None };
+    calendar_dialog(win, existing);
+}
