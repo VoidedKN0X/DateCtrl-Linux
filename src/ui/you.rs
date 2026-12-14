@@ -27,6 +27,22 @@ pub fn open_named(w: &Window, name: &str) {
     match name {
         "you" => w.push(&page(w)),
         "settings" => w.push(&crate::ui::settings::page(w)),
+        "settings-end" => {
+            let p = crate::ui::settings::page(w);
+            w.push(&p);
+            // Scrolled to the bottom (privacy and security).
+            gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(800), move || {
+                let mut c = p.first_child();
+                while let Some(x) = c {
+                    if let Ok(sc) = x.clone().downcast::<gtk::ScrolledWindow>() {
+                        let a = sc.vadjustment();
+                        a.set_value(a.upper());
+                        return;
+                    }
+                    c = x.first_child().or_else(|| x.next_sibling());
+                }
+            });
+        }
         "export" => w.push(&crate::ui::export::page(w, None)),
         "lockon" => crate::ui::lock::enable(w),
         "lockoff" => crate::ui::lock::disable(w),

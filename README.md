@@ -59,7 +59,7 @@ cargo test                                 # repeats, time zones, quick add, .ic
 
 Translations: `python3 -I scripts/i18n.py table . <Android app>/app/src/main/res` builds `data/i18n/{nl,fr,de}.json` from the Android app's strings plus `data/i18n/manual-*.json`.
 
-For checking screens: `DATECTRL_TAB=agenda|calendars`, `DATECTRL_PAGE=you|settings|export|new|quickadd|lockon|lockoff|event:<n>|edit:<n>|day:<date>|import:<path>|webcal:<url>`, `DATECTRL_DATA=<dir>` (DateCtrl's own files elsewhere), `DATECTRL_EDS_BUS=<address>` (a private Evolution Data Server on another D-Bus bus, so tests never touch your real calendars).
+For checking screens: `DATECTRL_TAB=agenda|calendars`, `DATECTRL_PAGE=you|settings|settings-end|export|new|quickadd|lockon|lockoff|event:<n>|edit:<n>|day:<date>|import:<path>|webcal:<url>|editor:repeat|custom|zone|reminder|customreminder|date|time|calendar:new|edit`, `DATECTRL_SEARCH=<text>`, `DATECTRL_SWIPE=-1|1`, `DATECTRL_AUTOSAVE=1` (the editor saves itself), `DATECTRL_TEST_REMINDER=1` (a reminder for the next event, taken away again after a few seconds), `DATECTRL_DATA=<dir>` (DateCtrl's own files elsewhere) and `DATECTRL_EDS_BUS=<address>` (a private Evolution Data Server on another D-Bus bus, so tests never touch your real calendars). `DATECTRL_EDS_BUS=<address> datectrl --selftest <calendar uid>` adds, changes, moves, deletes, imports and exports events and calendars on that private bus and reports what worked; it refuses to run on the session bus.
 
 ## Licence
 

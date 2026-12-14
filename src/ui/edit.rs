@@ -810,6 +810,9 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     body.append(&ctrl_label(t("Every")));
     let every = gtk::SpinButton::with_range(1.0, MAX_INTERVAL as f64, 1.0);
     every.set_value(initial.interval as f64);
+    every.set_width_chars(3);
+    every.set_numeric(true);
+    every.set_valign(gtk::Align::Start);
     let r1 = hbox(10);
     r1.append(&every);
     let hint = label("", &["dim-label", "caption"]);
@@ -817,6 +820,8 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     let until_btn = gtk::Button::builder().css_classes(["flat", "accent"]).halign(gtk::Align::Start).build();
     let times = gtk::SpinButton::with_range(1.0, MAX_COUNT as f64, 1.0);
     times.set_value(initial.count.unwrap_or(10) as f64);
+    times.set_width_chars(4);
+    times.set_numeric(true);
     let count_row = hbox(10);
     count_row.append(&times);
     count_row.append(&gtk::Label::new(Some(t("times"))));
