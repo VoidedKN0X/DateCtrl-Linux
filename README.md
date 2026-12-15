@@ -1,5 +1,7 @@
 # DateCtrl for Linux phones
 
+[![Tests](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml)
+
 **A private, offline calendar that replaces your phone's calendar.** A native GTK4/libadwaita port of the Android app [DateCtrl](https://github.com/VoidedKN0X/DateCtrl) for Linux phones (postmarketOS, Mobian, any distribution with Phosh or another mobile shell).
 
 DateCtrl shows and edits the events in your phone's calendar storage, Evolution Data Server: calendars on the phone itself and from your accounts (GNOME Online Accounts, CalDAV, Google, Exchange and others that sync through their own apps). Month view, an agenda with search, repeating events, reminders as notifications, and "Add to calendar" for other apps. It never goes online and keeps no copy of your events of its own.
@@ -58,6 +60,17 @@ It installs for your user only (no root): `~/.local/bin/datectrl`, the app grid 
 ## Development
 
 Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Built by GitHub
+
+**Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
+from the code in this repository, natively on aarch64 in Alpine edge, after the tests pass; the job that
+builds has no secrets and the job that publishes runs none of the app's code.
+
+**Check a download.** Compare `sha256sum DateCtrl-Linux-<version>-aarch64-alpine.tar.gz` with the SHA-256 in
+the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
+`gh attestation verify DateCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/DateCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
+(the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
 
 ## Licence
 
