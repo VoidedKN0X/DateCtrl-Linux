@@ -101,14 +101,22 @@ fn ring_hero(value: &str, label_text: &str, fraction: f64, line: &str) -> gtk::W
     });
     // Redrawn in the new colours when the palette changes (light or dark, the phone's accent).
     RING.with(|r| r.set(Some(&area)));
-    let a2 = area.clone();
-    let begin = std::time::Instant::now();
-    area.add_tick_callback(move |_, _| {
-        let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
-        let eased = 1.0 - (1.0 - p).powi(3);
-        shown.set(target * eased);
-        a2.queue_draw();
-        if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+    // Fills up (900 ms) once it's on screen: a tick callback added to a hidden ring would keep the
+    // frame clock running without ever being called.
+    let started = std::rc::Rc::new(std::cell::Cell::new(false));
+    area.connect_map(move |a| {
+        if started.replace(true) {
+            return;
+        }
+        let (a2, shown) = (a.clone(), shown.clone());
+        let begin = std::time::Instant::now();
+        a.add_tick_callback(move |_, _| {
+            let p = (begin.elapsed().as_secs_f64() / 0.9).min(1.0);
+            let eased = 1.0 - (1.0 - p).powi(3);
+            shown.set(target * eased);
+            a2.queue_draw();
+            if p >= 1.0 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+        });
     });
     let o = gtk::Overlay::new();
     o.set_child(Some(&glow));
