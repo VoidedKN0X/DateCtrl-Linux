@@ -39,6 +39,8 @@ impl Window {
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&nav));
         let win = adw::ApplicationWindow::builder().application(app).title("DateCtrl").default_width(400).default_height(800).width_request(360).height_request(294).content(&toasts).build();
+        // Closed screens and dialogs are freed (release.rs).
+        crate::ui::release::watch(&win, &nav);
         win.connect_close_request(|_| {
             // Reminders keep going without the window (bg.rs).
             lock::left_app();
@@ -226,7 +228,7 @@ impl Window {
 
 fn loading_page() -> adw::NavigationPage {
     let s = adw::Spinner::builder().width_request(32).height_request(32).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
-    adw::NavigationPage::builder().title("DateCtrl").tag("loading").child(&s).build()
+    adw::NavigationPage::builder().title("DateCtrl").child(&s).build()
 }
 
 /// Evolution Data Server can't be reached: nothing to show, nothing changed. Try again.
@@ -244,5 +246,5 @@ fn unreachable_page(win: &Window) -> adw::NavigationPage {
             });
         }))),
     );
-    adw::NavigationPage::builder().title("DateCtrl").tag("unreachable").child(&mv).build()
+    adw::NavigationPage::builder().title("DateCtrl").child(&mv).build()
 }

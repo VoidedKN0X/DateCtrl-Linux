@@ -164,5 +164,22 @@ pub fn page(win: &Window) -> adw::NavigationPage {
             gtk::glib::ControlFlow::Break
         });
     }
+    // DATECTRL_TEST_SOAK=<secs> (test builds): every few seconds the next tab or screen, round and round,
+    // for long runs (soak.rs). "tab:<name>" picks a tab, the rest are DATECTRL_PAGE screens.
+    #[cfg(feature = "testhooks")]
+    {
+        let steps = ["tab:month", "tab:agenda", "tab:calendars", "you", "settings-end", "export", "new"]
+            .into_iter()
+            .map(|t| {
+                let w = win.clone();
+                let f: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(move || match t.strip_prefix("tab:") {
+                    Some(tab) => w.select_tab(tab),
+                    None => crate::ui::you::open_named(&w, t),
+                });
+                (t, f)
+            })
+            .collect();
+        crate::ui::soak::start(win.widget(), "DATECTRL_TEST_SOAK", "DATECTRL_TEST_FONT", steps);
+    }
     adw::NavigationPage::builder().title("DateCtrl").tag("home").child(&overlay).build()
 }

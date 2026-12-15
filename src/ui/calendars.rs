@@ -103,7 +103,14 @@ fn calendar_row(win: &Window, c: &CalendarInfo) -> adw::ActionRow {
         glib::Propagation::Proceed
     });
     r.add_suffix(&sw);
-    r.set_activatable_widget(Some(&sw));
+    // The row toggles the switch itself instead of through activatable-widget: the row disconnects
+    // that widget's handlers by id when it goes, after release.rs dropped them (a GLib-CRITICAL).
+    let sw2 = sw.downgrade();
+    r.connect_activated(move |_| {
+        if let Some(s) = sw2.upgrade() {
+            s.set_active(!s.is_active());
+        }
+    });
     r
 }
 

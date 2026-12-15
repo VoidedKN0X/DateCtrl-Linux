@@ -180,6 +180,10 @@ fn ready(win: &Window, holder: &gtk::Box, r: Rc<ParseResult>) {
         })
     };
     render.replace(Some(f.clone()));
+    // The render closure holds this cell and the cell the closure: emptied once the screen is
+    // closed (release.rs), or the screen stayed in memory.
+    let rc = render.clone();
+    crate::ui::release::on_close(holder, move || drop(rc.take()));
     f();
 }
 

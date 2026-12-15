@@ -285,6 +285,13 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
             hint.set_visible(text.is_empty());
             e.d.borrow_mut().description = text;
         });
+        // The buffer isn't a widget, so release.rs leaves its handler, which holds the editor (and
+        // its page): it goes when the editor is closed, or every editor opened stayed in memory.
+        let b = desc_view.buffer();
+        crate::ui::release::on_close(&desc_view, move || {
+            // SAFETY: a live GObject; drops its handlers (and the closures they hold).
+            unsafe { gtk::glib::gobject_ffi::g_signal_handlers_destroy(b.as_ptr() as *mut gtk::glib::gobject_ffi::GObject) };
+        });
     }
     // Header: Cancel and Save, no back arrow (Android's close and check).
     let tv = adw::ToolbarView::new();
@@ -294,7 +301,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     bar.pack_end(&save_btn);
     tv.add_top_bar(&bar.hb);
     tv.set_content(Some(&scrolled(&col)));
-    let page = adw::NavigationPage::builder().title(title).tag("edit").child(&tv).can_pop(false).build();
+    let page = adw::NavigationPage::builder().title(title).child(&tv).can_pop(false).build();
     ed.page.replace(Some(page.clone()));
     {
         let e = ed.clone();
@@ -624,6 +631,10 @@ pub fn date_dialog(parent: &impl IsA<gtk::Widget>, initial: Date, on: impl Fn(Da
         })
     };
     fill.replace(Some(f.clone()));
+    // The fill closure holds this cell and the cell the closure: emptied once the dialog is
+    // closed (release.rs), or the dialog stayed in memory.
+    let fc = fill.clone();
+    crate::ui::release::on_close(&grid, move || drop(fc.take()));
     f();
     for (b, delta) in [(prev, -1i64), (next, 1)] {
         let (shown, f) = (shown.clone(), f.clone());

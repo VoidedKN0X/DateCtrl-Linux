@@ -193,6 +193,10 @@ pub fn page(win: &Window, initial: Option<String>) -> adw::NavigationPage {
         })
     };
     render.replace(Some(r.clone()));
+    // The render closure holds this cell and the cell the closure: emptied once the screen is
+    // closed (release.rs), or the screen stayed in memory.
+    let rc = render.clone();
+    crate::ui::release::on_close(&holder, move || drop(rc.take()));
     r();
     page
 }
