@@ -40,6 +40,24 @@
     <control>keyboard</control>
     <control>pointing</control>
   </supports>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/VoidedKN0X/DateCtrl-Linux/main/data/screenshots/1-agenda.png</image>
+      <caption>Agenda: what's coming up</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/DateCtrl-Linux/main/data/screenshots/2-month.png</image>
+      <caption>The month with the day's events</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/DateCtrl-Linux/main/data/screenshots/3-event.png</image>
+      <caption>An event</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/DateCtrl-Linux/main/data/screenshots/4-new-event.png</image>
+      <caption>Adding an event</caption>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="1.0.3" date="2026-12-15">

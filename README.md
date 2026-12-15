@@ -8,6 +8,14 @@ DateCtrl shows and edits the events in your phone's calendar storage, Evolution 
 
 Part of the Ctrl series by VKNXWorks.
 
+## Screenshots
+
+<p>
+  <img src="data/screenshots/1-agenda.png" width="200" alt="Agenda: what&#x27;s coming up">
+  <img src="data/screenshots/2-month.png" width="200" alt="The month with the day&#x27;s events">
+  <img src="data/screenshots/3-event.png" width="200" alt="An event">
+</p>
+
 ## Features
 
 - **Works fully offline.** DateCtrl never goes online. It reads and writes the phone's own calendar storage (Evolution Data Server, the same storage GNOME Calendar uses), so accounts keep syncing through their own apps
