@@ -837,6 +837,35 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     let ok_cell: Rc<RefCell<Option<RepeatRule>>> = Rc::default();
     let dlg = adw::Dialog::builder().title(t("Custom repeat")).content_width(480).build();
     let ok_btn = gtk::Button::builder().label(t("OK")).css_classes(["suggested-action", "pill"]).build();
+    // The sheet is as tall as its content at the sheet's real width: a scrolled window asks for the
+    // height its child has at its natural width (chips on one row), so on a phone, where the chips
+    // wrap, the buttons were cut off at the bottom until you scrolled. What the wrapped rows really
+    // take is only known once they are laid out, so the height follows the last row's place, two
+    // frames after the sheet opens or its content changes.
+    let buttons = hbox(8);
+    let fit = {
+        let (dlg, body, buttons) = (dlg.clone(), body.clone(), buttons.clone());
+        move || {
+            let (dlg, buttons) = (dlg.clone(), buttons.clone());
+            let ticks = Cell::new(0u8);
+            body.add_tick_callback(move |body, _| {
+                ticks.set(ticks.get() + 1);
+                if ticks.get() < 2 {
+                    return gtk::glib::ControlFlow::Continue;
+                }
+                if let Some(b) = buttons.compute_bounds(body) {
+                    let bar = body.ancestor(adw::ToolbarView::static_type()).and_downcast::<adw::ToolbarView>().map_or(48, |t| t.top_bar_height());
+                    let h = (b.y() + b.height()).ceil() as i32 + 16 + bar;
+                    if b.height() > 0.0 && dlg.content_height() != h {
+                        dlg.set_content_height(h);
+                    }
+                }
+                gtk::glib::ControlFlow::Break
+            });
+        }
+    };
+    let fit: Rc<dyn Fn()> = Rc::new(fit);
+    let fit2 = fit.clone();
     let update: Rc<dyn Fn()> = {
         let (freq, end, until, every, times, hint, summary, until_btn, count_row, ok_cell, ok_btn) = (freq.clone(), end.clone(), until.clone(), every.clone(), times.clone(), hint.clone(), summary.clone(), until_btn.clone(), count_row.clone(), ok_cell.clone(), ok_btn.clone());
         Rc::new(move || {
@@ -876,6 +905,7 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
             }
             ok_btn.set_sensitive(rule.is_some());
             ok_cell.replace(rule);
+            fit();
         })
     };
     {
@@ -898,7 +928,6 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     body.append(&until_btn);
     body.append(&count_row);
     body.append(&summary);
-    let buttons = hbox(8);
     buttons.set_halign(gtk::Align::End);
     let cancel = gtk::Button::builder().label(t("Cancel")).css_classes(["pill"]).build();
     buttons.append(&cancel);
@@ -934,6 +963,7 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(&body).build()));
     dlg.set_child(Some(&tv));
+    body.connect_map(move |_| fit2());
     dlg.present(Some(win.widget()));
 }
 

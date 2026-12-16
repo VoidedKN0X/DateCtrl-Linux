@@ -29,6 +29,12 @@ impl Pad {
     fn show_pin(&self) {
         let n = self.pin.borrow().len();
         self.dots.set_label(&if n == 0 { "·".repeat(PIN_MIN) } else { "●".repeat(n) });
+        // More than nine dots are drawn smaller, so a PIN of the longest kind still fits a narrow phone.
+        if n > 9 {
+            self.dots.add_css_class("pin-dots-long");
+        } else {
+            self.dots.remove_css_class("pin-dots-long");
+        }
         self.ok.set_visible(n >= PIN_MIN);
         self.finger.set_visible(n < PIN_MIN && self.finger.widget_name() == "on");
     }
@@ -255,14 +261,16 @@ pub fn lock_screen(win: &Window) {
 }
 
 /// "Forgot PIN?": the PIN can't be recovered. DateCtrl resets its own settings and turns the lock
-/// off, after the phone's owner confirms (with a fingerprint, when the phone has one enrolled).
+/// off, after the phone's owner confirms with the phone's own password (polkit).
 /// Calendars and events are not touched: they belong to the phone's calendar storage.
 fn forgot(win: &Window) {
     let w = win.clone();
     confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. DateCtrl will reset its own settings and turn the app lock off. Your calendars and events are not deleted. If your phone has a screen lock, you'll confirm with it first."), t("Reset the app lock"), true, move || {
         let w2 = w.clone();
         rt::spawn_local(async move {
-            if lock::fingerprint_available().await && !lock::verify_fingerprint().await {
+            // The phone's own password, through its polkit prompt: without it anyone holding the
+            // unlocked phone could take the app lock off here.
+            if !crate::data::guard::phone_password().await {
                 w2.toast(t("Couldn't show the screen lock prompt"));
                 return;
             }
