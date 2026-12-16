@@ -60,6 +60,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.7" date="2026-12-16">
+      <description>
+        <p>Security and fixes: the app lock is harder to get around (the PIN key is also protected by a secret in the keyring; deleting the app's files no longer turns the lock off or skips the wait after wrong PINs; DateCtrl locks when the phone's screen locks or the phone sleeps; "Forgot PIN?" now asks for the phone's password). No core dumps. The Custom repeat sheet shows its buttons without scrolling, and PINs of 10 to 12 digits fit the screen.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.7</url>
+    </release>
     <release version="1.0.6" date="2026-12-16">
       <description>
         <p>Privacy and polish: data the app keeps (history, recents, saved forecasts and similar) is now encrypted at rest with a key in your keyring; GalleryCtrl no longer leaves thumbnails of vaulted or deleted photos behind; lower idle CPU in SkyCtrl; layout fixes found in the final review.</p>
