@@ -315,9 +315,7 @@ fn fill_day(s: &Rc<State>) {
     let list = store::instances_for_days(sel, sel);
     if list.is_empty() {
         let w = s.win.clone();
-        let mv = message_view("appointment-new-symbolic", t("Nothing on this day"), None, Some((t("New event"), Box::new(move || crate::ui::edit::new_event(&w, w.selected_day())))));
-        mv.set_margin_top(12);
-        s.list.append(&mv);
+        s.list.append(&message_inline(t("Nothing on this day"), None, (t("New event"), Box::new(move || crate::ui::edit::new_event(&w, w.selected_day())))));
     }
     for e in list {
         s.list.append(&instance_row(&s.win, &e, sel));

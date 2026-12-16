@@ -204,6 +204,26 @@ pub fn message_view(icon_name: &str, title: &str, body: Option<&str>, action: Op
     b
 }
 
+/// An empty state that sits under other content (the month grid, the agenda's ring): no icon tile
+/// and no stretching, so its button is on screen above the floating tab bar without scrolling.
+pub fn message_inline(title: &str, body: Option<&str>, action: (&str, Box<dyn Fn()>)) -> gtk::Box {
+    let b = vbox(10);
+    b.set_halign(gtk::Align::Center);
+    b.set_margin_top(8);
+    b.set_margin_bottom(8);
+    b.set_margin_start(24);
+    b.set_margin_end(24);
+    b.append(&gtk::Label::builder().label(title).wrap(true).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build());
+    if let Some(body) = body {
+        b.append(&gtk::Label::builder().label(body).wrap(true).justify(gtk::Justification::Center).max_width_chars(36).css_classes(["dim-label"]).build());
+    }
+    let (l, on) = action;
+    let btn = gtk::Button::builder().label(l).css_classes(["pill", "suggested-action"]).halign(gtk::Align::Center).margin_top(4).build();
+    btn.connect_clicked(move |_| on());
+    b.append(&btn);
+    b
+}
+
 /// Picks one of [options] in a bottom sheet (ChoiceSheet); the current one has a check mark.
 pub fn choice_sheet<T: Clone + PartialEq + 'static>(parent: &impl IsA<gtk::Widget>, title: &str, options: Vec<(T, String)>, selected: Option<T>, on: impl Fn(T) + 'static) -> adw::Dialog {
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).margin_start(12).margin_end(12).margin_bottom(16).build();

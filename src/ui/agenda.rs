@@ -233,7 +233,7 @@ fn fill(s: &Rc<State>) {
     s.body.append(&ring_hero(&crate::fmt::day_and_number(today), t("Today"), crate::fmt::day_fraction(), &plural(count, "{n} event today", "{n} events today", &[])));
     if by_day.is_empty() {
         let w = s.win.clone();
-        s.body.append(&message_view("appointment-new-symbolic", t("No upcoming events"), Some(&f("Nothing in the next {n} months in the calendars you show.", &[("n", &months)])), Some((t("New event"), Box::new(move || crate::ui::edit::new_event(&w, Zone::local().today()))))));
+        s.body.append(&message_inline(t("No upcoming events"), Some(&f("Nothing in the next {n} months in the calendars you show.", &[("n", &months)])), (t("New event"), Box::new(move || crate::ui::edit::new_event(&w, Zone::local().today())))));
     }
     for (day, list) in by_day {
         s.body.append(&day_header(&crate::fmt::relative_day(day, true).to_uppercase()));
