@@ -1,6 +1,6 @@
 # DateCtrl for Linux phones
 
-[![Tests](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml)
+[![Tests](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/VoidedKN0X/DateCtrl-Linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/VoidedKN0X/DateCtrl-Linux?label=release)](https://github.com/VoidedKN0X/DateCtrl-Linux/releases/latest) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 **A private, offline calendar that replaces your phone's calendar.** A native GTK4/libadwaita port of the Android app [DateCtrl](https://github.com/VoidedKN0X/DateCtrl) for Linux phones (postmarketOS, Mobian, any distribution with Phosh or another mobile shell).
 
@@ -65,10 +65,6 @@ It installs for your user only (no root): `~/.local/bin/datectrl`, the app grid 
 
 **Use it as your calendar app:** Settings > Default calendar app > Use as default calendar. If another calendar app shows reminders (Evolution's reminder service), DateCtrl notices it and leaves the reminders to it, so you don't get each one twice.
 
-## Development
-
-Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
-
 ## Built by GitHub
 
 **Built by GitHub, not on a personal computer.** Releases are built by [GitHub Actions](.github/workflows/ci.yml)
@@ -79,6 +75,22 @@ builds has no secrets and the job that publishes runs none of the app's code.
 the release notes, and check where it was built with the [GitHub CLI](https://cli.github.com/):
 `gh attestation verify DateCtrl-Linux-<version>-aarch64-alpine.tar.gz -R VoidedKN0X/DateCtrl-Linux --signer-workflow VoidedKN0X/ctrl-apk/.github/workflows/app-release.yml`
 (the release workflow is shared by all Ctrl apps and lives in the Ctrl apk repository).
+
+## Privacy
+
+DateCtrl has no server of its own and no analytics. It only talks to the servers and services you set up or that the app is for, and sends your data, sign-ins and keys nowhere else.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/DateCtrl-Linux/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
+## What is different from Android
+
+Android's calendar storage maps to Evolution Data Server: calendars from accounts are added in the phone's settings (Online Accounts) instead of with DAVx⁵, and "Accounts and sync" opens those settings. Android's reminder broadcasts and exact alarms don't exist on Linux, so DateCtrl's own process works out when reminders are due (running in the background while reminders are on). Phosh has no per-app "private notification content" on the lock screen, no way for an app to keep itself out of screenshots or the app switcher, and no screen-lock prompt an app can ask for: **Hide in screenshots** and **Hide in recent apps** aren't there (a settings file from Android keeps them, they just do nothing here), and "Forgot PIN?" confirms with your fingerprint instead of the phone's screen lock. Android's share sheet becomes saving the event as an .ics file. "Reminder sound and pop-up" opens the notification settings of the phone instead of an Android notification channel. **Colour from wallpaper**: Phosh offers apps no wallpaper colours (Material You), so DateCtrl works its tones out from the accent colour chosen in the phone's settings (libadwaita's system accent) the same way Android does from its own colour. **The app icon** is the Android one on its dark tile: a desktop icon can't switch between the light and dark tile with the theme, and Phosh has no themed (monochrome) icons. Android has no theme choice of its own (it follows the phone); here System, Light, Dark and Pure black stay in Appearance.
+
+## Development
+
+Building from source and testing: [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## The Ctrl series
 
@@ -139,10 +151,6 @@ Native apps for self-hosted services and everyday tools, all with the same desig
 | WakeCtrl | Keep the screen awake, per app or while charging | [WakeCtrl](https://github.com/VoidedKN0X/WakeCtrl) | – |
 | WrtCtrl | Manage your OpenWrt router | [WrtCtrl](https://github.com/VoidedKN0X/WrtCtrl) | [WrtCtrl-Linux](https://github.com/VoidedKN0X/WrtCtrl-Linux) |
 
-## Licence
+## License
 
 DateCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
-
-## What is different from Android
-
-Android's calendar storage maps to Evolution Data Server: calendars from accounts are added in the phone's settings (Online Accounts) instead of with DAVx⁵, and "Accounts and sync" opens those settings. Android's reminder broadcasts and exact alarms don't exist on Linux, so DateCtrl's own process works out when reminders are due (running in the background while reminders are on). Phosh has no per-app "private notification content" on the lock screen, no way for an app to keep itself out of screenshots or the app switcher, and no screen-lock prompt an app can ask for: **Hide in screenshots** and **Hide in recent apps** aren't there (a settings file from Android keeps them, they just do nothing here), and "Forgot PIN?" confirms with your fingerprint instead of the phone's screen lock. Android's share sheet becomes saving the event as an .ics file. "Reminder sound and pop-up" opens the notification settings of the phone instead of an Android notification channel. **Colour from wallpaper**: Phosh offers apps no wallpaper colours (Material You), so DateCtrl works its tones out from the accent colour chosen in the phone's settings (libadwaita's system accent) the same way Android does from its own colour. **The app icon** is the Android one on its dark tile: a desktop icon can't switch between the light and dark tile with the theme, and Phosh has no themed (monochrome) icons. Android has no theme choice of its own (it follows the phone); here System, Light, Dark and Pure black stay in Appearance.

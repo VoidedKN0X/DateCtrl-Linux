@@ -1,0 +1,41 @@
+# Changelog
+
+What changed in each release of DateCtrl for Linux, newest first. Every release on the [Releases page](https://github.com/VoidedKN0X/DateCtrl-Linux/releases) has the same notes, with the download and its SHA-256.
+
+This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
+
+## v1.0.8 (2026-12-21)
+
+Messages (for example "Couldn't save it") now sit above the tab bar and show their whole text. Reminders that came due while the phone was asleep show as soon as it wakes up.
+
+## v1.0.7 (2026-12-16)
+
+Security and fixes: the app lock is harder to get around (the PIN key is also protected by a secret in the keyring; deleting the app's files no longer turns the lock off or skips the wait after wrong PINs; DateCtrl locks when the phone's screen locks or the phone sleeps; "Forgot PIN?" now asks for the phone's password). No core dumps. The Custom repeat sheet shows its buttons without scrolling, and PINs of 10 to 12 digits fit the screen.
+
+## v1.0.6 (2026-12-16)
+
+Privacy and polish: data the app keeps (history, recents, saved forecasts and similar) is now encrypted at rest with a key in your keyring; GalleryCtrl no longer leaves thumbnails of vaulted or deleted photos behind; lower idle CPU in SkyCtrl; layout fixes found in the final review.
+
+## v1.0.5 (2026-12-15)
+
+The floating tab bar sits lower: 12 px above the bottom edge instead of higher up, with lists, mini player, buttons and toasts moved along.
+
+## v1.0.4 (2026-12-15)
+
+Fixes from a security review and testing on a real phone: the app lock checks one PIN at a time (also for Enter on a keyboard), plus app-specific fixes listed in the commits.
+
+## v1.0.3 (2026-12-15)
+
+Full review: memory leaks fixed, lower idle battery use, smoother scrolling with the Android blur, text grows with the system text size, no keyboard popping up on page open, a "Run in the background" switch where the app can run in the background, translations and dates in your language, and many smaller look and stability fixes.
+
+## v1.0.2 (2026-12-14)
+
+Screens line up with the Android app: content and top bars 20 px from both edges, no doubled top bar padding.
+
+## v1.0.1 (2026-12-14)
+
+The Ctrl Tonal look of the Android app (colours from one tone, floating tab bar, Agenda ring, new cards and top bars, new app icon, system fonts) and the Android 0.13.1 security fix: reminder notification actions carry a secret, so other apps can't cancel or move your snoozes.
+
+## v1.0.0 (2026-12-14)
+
+First release.
