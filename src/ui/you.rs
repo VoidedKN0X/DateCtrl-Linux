@@ -44,6 +44,7 @@ pub fn open_named(w: &Window, name: &str) {
             });
         }
         "export" => w.push(&crate::ui::export::page(w, None)),
+        "toast" => w.toast("A message that is long enough to wrap over two lines"),
         "lockon" => crate::ui::lock::enable(w),
         "lockoff" => crate::ui::lock::disable(w),
         "new" | "quickadd" => w.open_action(name),

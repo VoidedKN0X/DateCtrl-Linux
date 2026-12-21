@@ -83,7 +83,27 @@ pub fn start() {
         glib::ControlFlow::Continue
     });
     glib::idle_add_local_once(crate::reminders::tick);
+    check_after_sleep();
     if crate::test_env_os("DATECTRL_TEST_REMINDER").is_some() {
         glib::timeout_add_seconds_local_once(2, crate::reminders::test_now);
     }
+}
+
+/// The timers above stand still while the phone sleeps: when it wakes up, what came due in the
+/// meantime is shown at once instead of at the next regular check.
+fn check_after_sleep() {
+    gio::bus_get(gio::BusType::System, gio::Cancellable::NONE, |conn| {
+        let Ok(conn) = conn else { return };
+        #[allow(deprecated)]
+        conn.signal_subscribe(Some("org.freedesktop.login1"), Some("org.freedesktop.login1.Manager"), Some("PrepareForSleep"), Some("/org/freedesktop/login1"), None, gio::DBusSignalFlags::NONE, |_, _, _, _, _, p| {
+            if p.get::<(bool,)>().is_some_and(|(going,)| !going) {
+                if crate::test_env_os("DATECTRL_DEBUG").is_some() {
+                    eprintln!("reminders: the phone woke up, checking now");
+                }
+                crate::reminders::tick();
+            }
+        });
+        // Kept for the life of the app.
+        std::mem::forget(conn);
+    });
 }

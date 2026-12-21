@@ -169,3 +169,5 @@ button.picker-cell.selected { color: var(--accent-fg-color); }
 
 /* What the floating bar blurs lies on the page background (blurbar.rs), like Haze's backgroundColor. */
 .ctrl-blur-source { background-color: var(--window-bg-color); }
+/* Messages above the floating tab bar. */
+toastoverlay.above-bar > toast { margin-bottom: 76px; }
