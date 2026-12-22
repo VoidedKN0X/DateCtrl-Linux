@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.10 (2026-12-22)
+
+add and remove guests of your own events, in calendars that have their own e-mail address. Everyone's answer is kept. Your calendar's server sends the invitations, when it offers that.
+
 ## v1.0.9 (2026-12-22)
 
 Tapping the tab you are already on scrolls its list back to the top.
