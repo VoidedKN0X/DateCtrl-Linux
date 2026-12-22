@@ -306,5 +306,14 @@
 "{n} week before": "{n} Woche vorher",
 "{n} weeks before": "{n} Wochen vorher",
 "{n} were already in the calendar and were skipped.": "{n} waren schon im Kalender und wurden übersprungen.",
-"{zone} · this phone": "{zone} · dieses Smartphone"
+"{zone} · this phone": "{zone} · dieses Smartphone",
+"Guests": "Gäste",
+"Add guest": "Gast hinzufügen",
+"Remove guest": "Gast entfernen",
+"E-mail address": "E-Mail-Adresse",
+"Their e-mail address": "Die E-Mail-Adresse des Gastes",
+"Already on the guest list": "Steht schon auf der Gästeliste",
+"Your calendar's server sends the invitations, changes and cancellations, when it offers that.": "Der Server deines Kalenders verschickt Einladungen, Änderungen und Absagen, wenn er das kann.",
+"This calendar can't invite guests: the guest list isn't saved with the event.": "Dieser Kalender kann keine Gäste einladen: Die Gästeliste wird nicht mit dem Termin gespeichert.",
+"Add": "Hinzufügen"
 }

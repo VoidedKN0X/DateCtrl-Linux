@@ -422,6 +422,11 @@ pub struct Draft {
     pub rrule: Option<String>,
     pub tz: String,
     pub reminders: Vec<i32>,
+    /// Who is invited, without the organiser ([invited]).
+    pub guests: Vec<Attendee>,
+    /// The calendar's own address, which organises an event with guests ("": the guest list isn't
+    /// touched).
+    pub me: String,
 }
 
 impl Draft {
@@ -490,6 +495,76 @@ fn set_reminders(c: &mut Component, wanted: &[i32], title: &str, start: i64, end
     }
 }
 
+/// The guests of [e] as the editor lists them: everyone but the organiser and the calendar itself.
+pub fn invited(e: &Event, cal_email: &str) -> Vec<Attendee> {
+    guests(e, cal_email).into_iter().filter(|a| !a.organizer && !a.email.eq_ignore_ascii_case(cal_email)).collect()
+}
+
+/// Whether the guest list can be changed here: the calendar has an address of its own to invite
+/// from, and the event isn't somebody else's.
+pub fn can_invite(e: Option<&Event>, cal_email: &str) -> bool {
+    !cal_email.is_empty() && e.is_none_or(|e| e.organizer.as_deref().is_none_or(|o| o.is_empty() || o.eq_ignore_ascii_case(cal_email)))
+}
+
+/// An e-mail address as typed (also "Alice <alice@example.org>", also a mailto: link), or None.
+pub fn guest_address(text: &str) -> Option<Attendee> {
+    let s = text.trim();
+    let (name, mail) = match (s.rfind('<'), s.ends_with('>')) {
+        (Some(i), true) => (s[..i].trim().trim_matches('"').trim(), &s[i + 1..s.len() - 1]),
+        _ => ("", s),
+    };
+    let mail = mail.trim();
+    let mail = mail.strip_prefix("mailto:").unwrap_or(mail);
+    let (user, host) = mail.rsplit_once('@')?;
+    let bad = |c: char| c.is_whitespace() || c.is_control() || matches!(c, '<' | '>' | ',' | ';' | ':' | '"' | '@' | '(' | ')' | '\\');
+    if user.is_empty() || host.is_empty() || mail.len() > 254 || user.contains(bad) || host.contains(bad) || host.starts_with('.') || host.ends_with('.') || host.contains("..") {
+        return None;
+    }
+    let name: String = name.chars().filter(|c| !c.is_control() && *c != '"').take(200).collect();
+    Some(Attendee { name, email: mail.to_string(), status: "NEEDS-ACTION".into(), organizer: false })
+}
+
+/// The guest list: guests who stay keep their line as it is (with their answer), the others go, new
+/// ones are asked for an answer. The calendar's own address organises it while there are guests.
+fn set_guests(c: &mut Component, d: &Draft) {
+    if d.me.is_empty() {
+        return;
+    }
+    let is_me = |p: &Prop| mailto(&p.value).eq_ignore_ascii_case(&d.me);
+    let organizer = c.first("ORGANIZER").map(|p| mailto(&p.value)).unwrap_or_default();
+    if !organizer.is_empty() && !organizer.eq_ignore_ascii_case(&d.me) {
+        return;
+    }
+    let had = c.props.iter().any(|p| p.name == "ATTENDEE" && !is_me(p));
+    if !had && d.guests.is_empty() {
+        return;
+    }
+    // (A line without an address can't be matched with a guest: it stays.)
+    c.props.retain(|p| p.name != "ATTENDEE" || is_me(p) || mailto(&p.value).is_empty() || d.guests.iter().any(|g| g.email.eq_ignore_ascii_case(&mailto(&p.value))));
+    for g in &d.guests {
+        if g.email.is_empty() || c.props.iter().any(|p| p.name == "ATTENDEE" && mailto(&p.value).eq_ignore_ascii_case(&g.email)) {
+            continue;
+        }
+        let mut p = Prop::new("ATTENDEE", format!("mailto:{}", g.email));
+        if !g.name.trim().is_empty() {
+            p = p.with("CN", g.name.trim());
+        }
+        c.props.push(p.with("ROLE", "REQ-PARTICIPANT").with("PARTSTAT", "NEEDS-ACTION").with("RSVP", "TRUE"));
+    }
+    if d.guests.is_empty() {
+        // Nobody left to invite: an ordinary event again.
+        c.remove("ORGANIZER");
+        c.props.retain(|p| p.name != "ATTENDEE" || !is_me(p));
+        return;
+    }
+    if organizer.is_empty() {
+        c.set(Prop::new("ORGANIZER", format!("mailto:{}", d.me)));
+    }
+    if !c.props.iter().any(|p| p.name == "ATTENDEE" && is_me(p)) {
+        c.props.push(Prop::new("ATTENDEE", format!("mailto:{}", d.me)).with("ROLE", "CHAIR").with("PARTSTAT", "ACCEPTED"));
+    }
+}
+
 fn touch(c: &mut Component) {
     let s = stamp();
     c.set(Prop::new("DTSTAMP", s.clone()));
@@ -540,6 +615,7 @@ pub fn apply(c: &mut Component, d: &Draft, old_rrule: Option<&str>) {
     }
     let (s, e) = if d.all_day { (d.start_date.utc_ms(), d.end_date.add_days(1).utc_ms()) } else { (d.start, d.end) };
     set_reminders(c, &d.reminders, &d.title, s, e);
+    set_guests(c, d);
     touch(c);
 }
 
@@ -607,12 +683,58 @@ mod tests {
     }
 
     #[test]
+    fn guest_list() {
+        let g = |s: &str| guest_address(s).unwrap();
+        assert_eq!((g(" Alice B <alice@example.org> ").name.as_str(), g("mailto:bob@example.org").email.as_str()), ("Alice B", "bob@example.org"));
+        for bad in ["", "alice", "a@", "@example.org", "a b@example.org", "a@b@example.org", "a@example..org", "a@example.org\r\nX:1", "a@example.org, b@example.org"] {
+            assert!(guest_address(bad).is_none(), "{bad}");
+        }
+        let vtz = HashMap::new();
+        let zones = Zones { vtz: &vtz, local: Zone::Utc };
+        let me = "me@example.org";
+        let ev = |s: &str| read("c", ics::parse_one(&format!("BEGIN:VEVENT\r\nUID:g\r\nDTSTART:20261215T090000Z\r\nDTEND:20261215T100000Z\r\nSUMMARY:G\r\n{s}END:VEVENT\r\n")).unwrap(), &zones).unwrap();
+        let day = Date::new(2026, 12, 15).unwrap();
+        let save = |e: &Event, guests: Vec<Attendee>, me: &str| {
+            let d = Draft { cal: "c".into(), title: "G".into(), location: String::new(), description: String::new(), all_day: false, start: e.start, end: e.end, start_date: day, end_date: day, rrule: None, tz: "UTC".into(), reminders: vec![], guests, me: me.into() };
+            let mut c = e.comp.clone();
+            apply(&mut c, &d, None);
+            read("c", ics::parse_one(&c.to_ical()).unwrap(), &zones).unwrap()
+        };
+        // The first guest makes the calendar the organiser; a name with a comma survives.
+        let a = save(&ev(""), vec![g("\"Baker, Alice\" <alice@example.org>")], me);
+        assert_eq!(a.organizer.as_deref(), Some(me));
+        assert_eq!(invited(&a, me), vec![Attendee { name: "Baker, Alice".into(), email: "alice@example.org".into(), status: "NEEDS-ACTION".into(), organizer: false }]);
+        assert!(guests(&a, me).iter().any(|x| x.organizer && x.email == me && x.status == "ACCEPTED"));
+        // Someone who answered keeps the whole line; one leaves, one comes.
+        let old = ev("ORGANIZER:mailto:me@example.org\r\nATTENDEE;PARTSTAT=ACCEPTED;X-NUM=2;CN=Alice:MAILTO:Alice@example.org\r\nATTENDEE;PARTSTAT=DECLINED:mailto:bob@example.org\r\n");
+        let mut list = invited(&old, me);
+        assert_eq!(list.len(), 2);
+        list.remove(1);
+        list.push(g("carol@example.org"));
+        let b = save(&old, list, me);
+        let alice = b.comp.all("ATTENDEE").find(|p| p.value.contains("Alice")).unwrap();
+        assert_eq!((alice.param("PARTSTAT"), alice.param("X-NUM")), (Some("ACCEPTED"), Some("2")));
+        assert_eq!(invited(&b, me).iter().map(|x| x.email.as_str()).collect::<Vec<_>>(), ["Alice@example.org", "carol@example.org"]);
+        // The last one gone: an ordinary event.
+        let n = save(&b, vec![], me);
+        assert!(n.organizer.is_none() && n.attendees.is_empty());
+        // Another organiser's event and a calendar without an address: untouched.
+        let other = ev("ORGANIZER:mailto:dave@example.org\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:me@example.org\r\nATTENDEE:mailto:bob@example.org\r\n");
+        assert!(!can_invite(Some(&other), me) && can_invite(Some(&old), me) && can_invite(None, me) && !can_invite(None, ""));
+        assert_eq!(save(&other, vec![], me).attendees, other.attendees);
+        assert_eq!(save(&old, vec![], "").attendees, old.attendees);
+        // An event with only yourself in it isn't changed by saving it.
+        let own = ev("ORGANIZER:mailto:me@example.org\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:me@example.org\r\n");
+        assert_eq!(save(&own, vec![], me).attendees, own.attendees);
+    }
+
+    #[test]
     fn draft_round_trip() {
         let vtz = HashMap::new();
         let zones = Zones { vtz: &vtz, local: Zone::named("Europe/Brussels").unwrap() };
         let z = Zone::named("Europe/Brussels").unwrap();
         let s = z.to_ms(Date::new(2026, 12, 1).unwrap().at(14, 0));
-        let d = Draft { cal: "c".into(), title: "A, b".into(), location: String::new(), description: "x\ny".into(), all_day: false, start: s, end: s + HOUR_MS, start_date: Date::new(2026, 12, 1).unwrap(), end_date: Date::new(2026, 12, 1).unwrap(), rrule: Some("FREQ=DAILY".into()), tz: "Europe/Brussels".into(), reminders: vec![0, 30] };
+        let d = Draft { cal: "c".into(), title: "A, b".into(), location: String::new(), description: "x\ny".into(), all_day: false, start: s, end: s + HOUR_MS, start_date: Date::new(2026, 12, 1).unwrap(), end_date: Date::new(2026, 12, 1).unwrap(), rrule: Some("FREQ=DAILY".into()), tz: "Europe/Brussels".into(), reminders: vec![0, 30], guests: vec![], me: String::new() };
         let c = build(&d);
         let e = read("c", ics::parse_one(&c.to_ical()).unwrap(), &zones).unwrap();
         assert_eq!(e.title, "A, b");

@@ -57,7 +57,7 @@ async fn steps(cal: &str) -> bool {
     }
     // A new repeating event.
     let start = z.to_ms(today.add_days(2).at(10, 0));
-    let d = Draft { cal: cal.to_string(), title: "Selftest series".into(), location: "Room 1".into(), description: "line one\nline two, with; marks".into(), all_day: false, start, end: start + HOUR_MS, start_date: today.add_days(2), end_date: today.add_days(2), rrule: Some("FREQ=DAILY;COUNT=5".into()), tz: z.id().to_string(), reminders: vec![10, 60] };
+    let d = Draft { cal: cal.to_string(), title: "Selftest series".into(), location: "Room 1".into(), description: "line one\nline two, with; marks".into(), all_day: false, start, end: start + HOUR_MS, start_date: today.add_days(2), end_date: today.add_days(2), rrule: Some("FREQ=DAILY;COUNT=5".into()), tz: z.id().to_string(), reminders: vec![10, 60], guests: vec![], me: String::new() };
     let Some(r) = ops::insert(&d).await else {
         check("insert", false);
         return false;

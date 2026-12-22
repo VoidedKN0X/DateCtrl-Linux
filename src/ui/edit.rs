@@ -11,7 +11,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 
-use crate::cal::event::{Draft, Event, EventRef};
+use crate::cal::event::{self, Draft, Event, EventRef};
 use crate::cal::repeat::{Freq, Repeat, RepeatRule, MAX_COUNT, MAX_INTERVAL};
 use crate::cal::store;
 use crate::cal::time::{Date, LocalDT, Zone, HOUR_MS, MINUTE_MS};
@@ -25,6 +25,7 @@ use crate::ui::window::Window;
 /// The reminders the editor offers.
 const REMINDER_CHOICES: [i32; 16] = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 1440, 2880, 4320, 10080, 20160];
 const MAX_REMINDERS: usize = 5;
+const MAX_GUESTS: usize = 100;
 /// Four weeks: the longest reminder the editor sets.
 const MAX_REMINDER_MINUTES: i32 = 4 * 7 * 1440;
 
@@ -42,6 +43,7 @@ struct Ed {
     when_box: gtk::Box,
     cal_box: gtk::Box,
     rem_box: gtk::Box,
+    guest_box: gtk::Box,
     save_btn: gtk::Button,
     page: RefCell<Option<adw::NavigationPage>>,
 }
@@ -119,6 +121,8 @@ pub fn new_draft(day: Date) -> Draft {
         rrule: None,
         tz: z.id().to_string(),
         reminders: if s.default_reminder >= 0 { vec![s.default_reminder] } else { vec![] },
+        guests: vec![],
+        me: String::new(),
     }
 }
 
@@ -141,6 +145,8 @@ fn draft_of(e: &Event, begin: i64) -> Draft {
         rrule: e.rrule.clone(),
         tz: zone.id().to_string(),
         reminders: e.reminders.clone(),
+        guests: event::invited(e, &store::calendar(&e.r.cal).map(|c| c.email).unwrap_or_default()),
+        me: String::new(),
     };
     if e.all_day {
         let first = Date::from_utc_ms(b);
@@ -243,6 +249,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
         when_box: vbox(8),
         cal_box: vbox(8),
         rem_box: vbox(8),
+        guest_box: vbox(8),
         save_btn: save_btn.clone(),
         page: RefCell::new(None),
     });
@@ -269,6 +276,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     desc_frame.append(&di);
     desc_frame.append(&ov);
     col.append(&desc_frame);
+    col.append(&ed.guest_box);
     col.append(&ed.rem_box);
     {
         let e = ed.clone();
@@ -431,6 +439,35 @@ fn render(ed: &Rc<Ed>) {
     }
     g.add(&r);
     ed.cal_box.append(&g);
+    // ---- Guests ----
+    clear(&ed.guest_box);
+    // Inviting needs a calendar with an address of its own (one from an account).
+    if event::can_invite(ed.original.as_ref(), cal.as_ref().map(|c| c.email.as_str()).unwrap_or("")) {
+        let g = group(Some(t("Guests")), Some(t("Your calendar's server sends the invitations, changes and cancellations, when it offers that.")));
+        for a in &d.guests {
+            let named = !a.name.trim().is_empty();
+            let mut sub: Vec<&str> = vec![];
+            if named {
+                sub.push(&a.email);
+            }
+            sub.extend(crate::ui::event::status_text(a));
+            let r = row(if named { &a.name } else { &a.email }, (!sub.is_empty()).then(|| sub.join(" · ")).as_deref(), Some("system-users-symbolic"));
+            let x = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(t("Remove guest")).css_classes(["flat"]).valign(gtk::Align::Center).build();
+            let (e, who) = (ed.clone(), a.clone());
+            x.connect_clicked(move |_| set_draft(&e, |d| d.guests.retain(|g| *g != who)));
+            r.add_suffix(&x);
+            g.add(&r);
+        }
+        if d.guests.len() < MAX_GUESTS {
+            let e = ed.clone();
+            let r = action_row(t("Add guest"), None, Some("list-add-symbolic"), move || add_guest(&e));
+            r.add_css_class("accent-row");
+            g.add(&r);
+        }
+        ed.guest_box.append(&g);
+    } else if ed.original.is_none() && !d.guests.is_empty() {
+        ed.guest_box.append(&warning(t("This calendar can't invite guests: the guest list isn't saved with the event."), "system-users-symbolic"));
+    }
     // ---- Reminders ----
     clear(&ed.rem_box);
     let g = group(Some(t("Reminders")), None);
@@ -1089,6 +1126,43 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
     d.present(Some(win.widget()));
 }
 
+/// Asks for one address; "Alice <alice@example.org>" keeps the name.
+fn add_guest(ed: &Rc<Ed>) {
+    let entry = gtk::Entry::builder().placeholder_text("alice@example.org").input_purpose(gtk::InputPurpose::Email).max_length(400).activates_default(true).css_classes(["form-entry"]).build();
+    entry.update_property(&[gtk::accessible::Property::Label(t("E-mail address"))]);
+    let hint = label("", &["dim-label", "caption"]);
+    let content = vbox(10);
+    content.append(&entry);
+    content.append(&hint);
+    let d = adw::AlertDialog::new(Some(t("Add guest")), None);
+    d.set_extra_child(Some(&content));
+    d.add_responses(&[("cancel", t("Cancel")), ("ok", t("Add"))]);
+    d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
+    d.set_default_response(Some("ok"));
+    d.set_close_response("cancel");
+    let check: Rc<dyn Fn()> = {
+        let (e, entry, d, hint) = (ed.clone(), entry.clone(), d.clone(), hint.clone());
+        Rc::new(move || {
+            let new = event::guest_address(&entry.text());
+            let dr = e.d.borrow();
+            let own = store::calendar(&dr.cal).map(|c| c.email).unwrap_or_default();
+            let there = new.as_ref().is_some_and(|n| n.email.eq_ignore_ascii_case(&own) || dr.guests.iter().any(|g| g.email.eq_ignore_ascii_case(&n.email)));
+            hint.set_label(if there { t("Already on the guest list") } else { t("Their e-mail address") });
+            d.set_response_enabled("ok", new.is_some() && !there);
+        })
+    };
+    check();
+    entry.connect_changed(move |_| check());
+    let (e, en) = (ed.clone(), entry.clone());
+    d.connect_response(None, move |_, r| {
+        if let (true, Some(a)) = (r == "ok", event::guest_address(&en.text())) {
+            set_draft(&e, |d| d.guests.push(a));
+        }
+    });
+    d.present(Some(ed.win.widget()));
+    entry.grab_focus();
+}
+
 // ---------- Saving ----------
 
 /// Changing "all events" from one occurrence: the series moves by as much as that one moved.
@@ -1152,6 +1226,8 @@ fn save(ed: &Rc<Ed>, all: bool) {
                 }
             }
         }
+        // (Picked another calendar meanwhile: it invites from that one's address, or not at all.)
+        d.me = store::calendar(&d.cal).map(|c| c.email).unwrap_or_default();
         let ok = match &e.original {
             None => crate::cal::ops::insert(&e.with_rule(&d, e.repeat.get())).await.is_some(),
             Some(o) if e.occurrence() && !all => crate::cal::ops::update_occurrence(o, e.begin, &Draft { rrule: None, ..d.clone() }).await,

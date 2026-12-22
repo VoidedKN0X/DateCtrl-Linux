@@ -378,6 +378,8 @@ async fn load(uid: &str) {
             (d.lookup::<bool>("Writable").ok().flatten().unwrap_or(false), d.lookup::<String>("CalEmailAddress").ok().flatten().unwrap_or_default())
         })
         .unwrap_or((false, String::new()));
+    // Test builds: the calendar on this phone gets an address, as an account's calendar has.
+    let email = crate::test_env_os("DATECTRL_TEST_EMAIL").and_then(|v| v.into_string().ok()).unwrap_or(email);
     let Ok(v) = call(&bus, &path, CAL_IFACE, "GetObjectList", Some(("#t",).to_variant())).await else { return };
     let Some((objects,)) = v.get::<(Vec<String>,)>() else { return };
     let comps: Vec<ics::Component> = objects.iter().filter_map(|o| ics::parse_one(o)).flat_map(|c| if c.name == "VCALENDAR" { c.children } else { vec![c] }).filter(|c| c.name == "VEVENT").collect();

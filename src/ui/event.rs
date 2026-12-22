@@ -50,7 +50,7 @@ pub fn repeat_label(rrule: Option<&str>, zone: &Zone) -> String {
     .to_string()
 }
 
-fn status_text(a: &event::Attendee) -> Option<&'static str> {
+pub fn status_text(a: &event::Attendee) -> Option<&'static str> {
     if a.organizer {
         return Some(t("Organiser"));
     }

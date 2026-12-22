@@ -306,5 +306,14 @@
 "{n} week before": "{n} week vooraf",
 "{n} weeks before": "{n} weken vooraf",
 "{n} were already in the calendar and were skipped.": "{n} stonden al in de kalender en zijn overgeslagen.",
-"{zone} · this phone": "{zone} · deze telefoon"
+"{zone} · this phone": "{zone} · deze telefoon",
+"Guests": "Gasten",
+"Add guest": "Gast toevoegen",
+"Remove guest": "Gast verwijderen",
+"E-mail address": "E-mailadres",
+"Their e-mail address": "Het e-mailadres van de gast",
+"Already on the guest list": "Staat al op de gastenlijst",
+"Your calendar's server sends the invitations, changes and cancellations, when it offers that.": "De server van je agenda verstuurt de uitnodigingen, wijzigingen en annuleringen, als die dat kan.",
+"This calendar can't invite guests: the guest list isn't saved with the event.": "Deze agenda kan geen gasten uitnodigen: de gastenlijst wordt niet bij de afspraak bewaard.",
+"Add": "Toevoegen"
 }
