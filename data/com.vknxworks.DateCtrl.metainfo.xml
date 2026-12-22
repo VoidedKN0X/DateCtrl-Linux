@@ -60,6 +60,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.9" date="2026-12-22">
+      <description>
+        <p>Tapping the tab you are already on scrolls its list back to the top.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.9</url>
+    </release>
     <release version="1.0.8" date="2026-12-21">
       <description>
         <p>Messages (for example "Couldn't save it") now sit above the tab bar and show their whole text. Reminders that came due while the phone was asleep show as soon as it wakes up.</p>

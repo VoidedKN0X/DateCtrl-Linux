@@ -1,6 +1,6 @@
 [package]
 name = "datectrl"
-version = "1.0.8"
+version = "1.0.9"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "DateCtrl for Linux phones: a private, offline calendar on Evolution Data Server (GTK4/libadwaita)"

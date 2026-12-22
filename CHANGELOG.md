@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.9 (2026-12-22)
+
+Tapping the tab you are already on scrolls its list back to the top.
+
 ## v1.0.8 (2026-12-21)
 
 Messages (for example "Couldn't save it") now sit above the tab bar and show their whole text. Reminders that came due while the phone was asleep show as soon as it wakes up.
