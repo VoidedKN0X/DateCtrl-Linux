@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.15 (2026-12-23)
+
+Week view: long words in event names no longer break just anywhere. A word that nearly fits is written a little smaller so that it stays whole, and a longer one is broken with a hyphen, never leaving one letter alone on a line.
+
 ## v1.0.14 (2026-12-23)
 
 New: a week view and a day view with the hours, next to the month. Swipe between weeks or days, tap an event to open it, or tap an empty hour to add one.

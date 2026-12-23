@@ -60,6 +60,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.15" date="2026-12-23">
+      <description>
+        <p>Week view: long words in event names no longer break just anywhere. A word that nearly fits is written a little smaller so that it stays whole, and a longer one is broken with a hyphen, never leaving one letter alone on a line.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.15</url>
+    </release>
     <release version="1.0.14" date="2026-12-23">
       <description>
         <p>New: a week view and a day view with the hours, next to the month. Swipe between weeks or days, tap an event to open it, or tap an empty hour to add one.</p>
