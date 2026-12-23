@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.12 (2026-12-23)
+
+Fixed: after changing a single occurrence, or the time of an event, the event's page kept showing the old title and time. Long messages are no longer cut off with large text.
+
 ## v1.0.11 (2026-12-23)
 
 Fixed: at large text, the start and the time zone were cut off on the page for a new event.
