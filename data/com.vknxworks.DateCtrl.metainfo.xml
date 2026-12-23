@@ -5,20 +5,50 @@
   <project_license>GPL-3.0-only</project_license>
   <name>DateCtrl</name>
   <summary>A private, offline calendar for the calendars on your phone and your accounts</summary>
+  <summary xml:lang="nl">Een private, offline agenda voor de agenda's op je telefoon en je accounts</summary>
+  <summary xml:lang="fr">Un agenda privé et hors ligne pour les agendas de votre téléphone et de vos comptes</summary>
+  <summary xml:lang="de">Ein privater Offline-Kalender für die Kalender auf deinem Telefon und deine Konten</summary>
   <developer id="com.vknxworks">
     <name>VKNXWorks</name>
   </developer>
   <description>
     <p>DateCtrl is a private, offline calendar that replaces your phone's calendar. It shows and edits the events in your phone's calendar storage, Evolution Data Server: calendars on the phone itself and from your accounts (GNOME Online Accounts, CalDAV, Google, Exchange and others).</p>
+    <p xml:lang="nl">DateCtrl is een private, offline agenda die de agenda van je telefoon vervangt. Het toont en bewerkt de afspraken in de agendaopslag van je telefoon, Evolution Data Server: agenda's op de telefoon zelf en van je accounts (GNOME Online Accounts, CalDAV, Google, Exchange en andere).</p>
+    <p xml:lang="fr">DateCtrl est un agenda privé et hors ligne qui remplace celui de votre téléphone. Il affiche et modifie les événements du stockage d'agendas du téléphone, Evolution Data Server : agendas du téléphone et de vos comptes (Comptes en ligne GNOME, CalDAV, Google, Exchange et d'autres).</p>
+    <p xml:lang="de">DateCtrl ist ein privater Offline-Kalender, der den Kalender deines Telefons ersetzt. Er zeigt und bearbeitet die Termine im Kalenderspeicher des Telefons, Evolution Data Server: Kalender auf dem Telefon selbst und aus deinen Konten (GNOME Online-Konten, CalDAV, Google, Exchange und andere).</p>
     <p>It never goes online itself and keeps no copy of your events of its own. It is the Linux port of DateCtrl for Android, written natively in Rust with GTK 4 and libadwaita.</p>
+    <p xml:lang="nl">Het gaat zelf nooit online en bewaart geen eigen kopie van je afspraken. Het is de Linux-versie van DateCtrl voor Android, rechtstreeks in Rust geschreven met GTK 4 en libadwaita.</p>
+    <p xml:lang="fr">Il ne va jamais en ligne lui-même et ne garde aucune copie de vos événements. C'est la version Linux de DateCtrl pour Android, écrite nativement en Rust avec GTK 4 et libadwaita.</p>
+    <p xml:lang="de">Er geht selbst nie online und behält keine eigene Kopie deiner Termine. Es ist die Linux-Version von DateCtrl für Android, nativ in Rust mit GTK 4 und libadwaita geschrieben.</p>
     <ul>
       <li>Month view and an agenda with search</li>
+      <li xml:lang="nl">Maandweergave en een agendalijst met zoeken</li>
+      <li xml:lang="fr">Vue du mois et liste des événements avec recherche</li>
+      <li xml:lang="de">Monatsansicht und eine Terminliste mit Suche</li>
       <li>Quick add, repeating events and event details</li>
+      <li xml:lang="nl">Snel toevoegen, herhalende afspraken en details</li>
+      <li xml:lang="fr">Ajout rapide, événements répétés et détails</li>
+      <li xml:lang="de">Schnell hinzufügen, Serientermine und Details</li>
       <li>Reminders as notifications</li>
+      <li xml:lang="nl">Herinneringen als melding</li>
+      <li xml:lang="fr">Rappels sous forme de notifications</li>
+      <li xml:lang="de">Erinnerungen als Benachrichtigung</li>
       <li>Choose and colour your calendars</li>
+      <li xml:lang="nl">Je agenda's kiezen en een kleur geven</li>
+      <li xml:lang="fr">Choix et couleur de vos agendas</li>
+      <li xml:lang="de">Kalender auswählen und einfärben</li>
       <li>Subscribe to calendars on the web, and import and export .ics files</li>
+      <li xml:lang="nl">Abonneren op agenda's op het web, en .ics-bestanden importeren en exporteren</li>
+      <li xml:lang="fr">Abonnement à des agendas sur le web, et import et export de fichiers .ics</li>
+      <li xml:lang="de">Kalender im Web abonnieren sowie .ics-Dateien importieren und exportieren</li>
       <li>"Add to calendar" for other apps</li>
+      <li xml:lang="nl">"Toevoegen aan agenda" voor andere apps</li>
+      <li xml:lang="fr">« Ajouter à l'agenda » pour les autres apps</li>
+      <li xml:lang="de">„Zum Kalender hinzufügen“ für andere Apps</li>
       <li>App lock, in English, Dutch, French and German</li>
+      <li xml:lang="nl">App-vergrendeling, in het Engels, Nederlands, Frans en Duits</li>
+      <li xml:lang="fr">Verrouillage de l'app, en anglais, néerlandais, français et allemand</li>
+      <li xml:lang="de">App-Sperre, auf Englisch, Niederländisch, Französisch und Deutsch</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.DateCtrl.desktop</launchable>

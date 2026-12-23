@@ -2,7 +2,13 @@
 Type=Application
 Name=DateCtrl
 GenericName=Calendar
+GenericName[nl]=Agenda
+GenericName[fr]=Agenda
+GenericName[de]=Kalender
 Comment=A private, offline calendar for the calendars on your phone and your accounts
+Comment[nl]=Een private, offline agenda voor de agenda's op je telefoon en je accounts
+Comment[fr]=Un agenda privé et hors ligne pour les agendas de votre téléphone et de vos comptes
+Comment[de]=Ein privater Offline-Kalender für die Kalender auf deinem Telefon und deine Konten
 Exec=datectrl %U
 Icon=com.vknxworks.DateCtrl
 Terminal=false
@@ -16,8 +22,14 @@ Actions=new;quick-add;
 
 [Desktop Action new]
 Name=New event
+Name[nl]=Nieuwe afspraak
+Name[fr]=Nouvel événement
+Name[de]=Neuer Termin
 Exec=datectrl --new
 
 [Desktop Action quick-add]
 Name=Quick add
+Name[nl]=Snel toevoegen
+Name[fr]=Ajout rapide
+Name[de]=Schnell hinzufügen
 Exec=datectrl --quick-add
