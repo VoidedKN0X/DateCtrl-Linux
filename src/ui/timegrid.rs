@@ -219,3 +219,116 @@ impl Clip {
         c
     }
 }
+
+mod name {
+    use super::*;
+    use crate::cal::wordfit;
+
+    /// An event's name in a narrow column: drawn for the width it gets (wordfit.rs), in letters a
+    /// little smaller when that keeps a word whole.
+    #[derive(Default)]
+    pub struct Name {
+        pub text: RefCell<String>,
+        pub declined: Cell<bool>,
+        /// Height of a line, and how many there is room for.
+        pub line: Cell<i32>,
+        pub most: Cell<i32>,
+        /// The lines, laid out for a width and a font (the text size may change).
+        pub laid: RefCell<Option<((i32, Option<pango::FontDescription>), Vec<pango::Layout>)>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Name {
+        const NAME: &'static str = "DateEventName";
+        type Type = super::Name;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for Name {}
+
+    impl WidgetImpl for Name {
+        fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
+            let n = if orientation == gtk::Orientation::Vertical { self.line.get() * self.most.get() } else { 0 };
+            (0, n, -1, -1)
+        }
+
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            let obj = self.obj();
+            let width = obj.width();
+            let key = (width, obj.pango_context().font_description());
+            if self.laid.borrow().as_ref().is_none_or(|(k, _)| *k != key) {
+                self.laid.replace(Some((key, self.lay_out(width))));
+            }
+            let laid = self.laid.borrow();
+            let Some((_, lines)) = laid.as_ref() else { return };
+            let (line, color) = (self.line.get(), obj.color());
+            for (i, l) in lines.iter().enumerate() {
+                snapshot.save();
+                snapshot.translate(&graphene::Point::new(0.0, (i as i32 * line + (line - l.pixel_size().1) / 2) as f32));
+                snapshot.append_layout(l, &color);
+                snapshot.restore();
+            }
+        }
+    }
+
+    impl Name {
+        fn lay_out(&self, width: i32) -> Vec<pango::Layout> {
+            let obj = self.obj();
+            let text = self.text.borrow();
+            let probe = obj.create_pango_layout(None);
+            let measure = |s: &str| {
+                probe.set_text(s);
+                probe.pixel_size().0
+            };
+            let one = self.most.get() <= 1;
+            let mut font = obj.pango_context().font_description().unwrap_or_default();
+            let size = font.size() as f64;
+            let px = if font.is_size_absolute() { size } else { size * 96.0 / 72.0 } / pango::SCALE as f64;
+            // Down to four fifths, but never smaller than nine pixels.
+            let least = (9.0 / px.max(1.0)).clamp(0.8, 1.0);
+            let by = wordfit::shrink(&text, width, one, least, &measure);
+            if by < 1.0 {
+                font.set_absolute_size((px * by * pango::SCALE as f64).floor());
+                probe.set_font_description(Some(&font));
+            }
+            let lines = if one { vec![wordfit::cut(&text, width, &measure)] } else { wordfit::lines(&text, width, self.most.get() as usize, &measure) };
+            lines
+                .iter()
+                .map(|s| {
+                    let l = obj.create_pango_layout(Some(s));
+                    if by < 1.0 {
+                        l.set_font_description(Some(&font));
+                    }
+                    if self.declined.get() {
+                        let a = pango::AttrList::new();
+                        a.insert(pango::AttrInt::new_strikethrough(true));
+                        l.set_attributes(Some(&a));
+                    }
+                    l
+                })
+                .collect()
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct Name(ObjectSubclass<name::Name>) @extends gtk::Widget, @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl Name {
+    pub fn new(text: &str, declined: bool, line: i32, most: i32) -> Name {
+        let n: Name = glib::Object::new();
+        let i = n.imp();
+        i.text.replace(text.to_string());
+        i.declined.set(declined);
+        i.line.set(line);
+        i.most.set(most);
+        n.add_css_class("time-text-narrow");
+        if declined {
+            n.add_css_class("declined");
+        }
+        n.set_overflow(gtk::Overflow::Hidden);
+        n.set_valign(gtk::Align::Start);
+        n
+    }
+}

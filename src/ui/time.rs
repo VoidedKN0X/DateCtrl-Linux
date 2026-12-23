@@ -16,7 +16,7 @@ use crate::data::settings::{self, View};
 use crate::events::{self, Event};
 use crate::i18n::{f, t};
 use crate::ui::rows::color_class;
-use crate::ui::timegrid::{Clip, TimeGrid};
+use crate::ui::timegrid::{Clip, Name, TimeGrid};
 use crate::ui::widgets::*;
 use crate::ui::window::Window;
 
@@ -427,25 +427,27 @@ fn event_box(s: &Rc<State>, e: &Instance, day: Date, narrow: bool, height: i32) 
     let lines = ((height - if narrow { 2 } else { 6 }) / line).max(1);
     let with_time = !narrow && !e.all_day && lines >= 2;
     let shown = if with_time { (lines - 1).min(3) } else { lines.min(8) };
-    let l = gtk::Label::builder().label(&title).xalign(0.0).wrap(lines > 1).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes([if narrow { "time-text-narrow" } else { "time-text" }]).build();
-    if !narrow {
-        l.set_lines(shown);
-        l.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    }
-    let attrs = gtk::pango::AttrList::new();
-    attrs.insert(gtk::pango::AttrInt::new_insert_hyphens(false));
-    if e.declined {
-        attrs.insert(gtk::pango::AttrInt::new_strikethrough(true));
-        l.add_css_class("declined");
-    }
-    l.set_attributes(Some(&attrs));
-    let c = vbox(0);
-    c.append(&l);
-    if with_time {
-        let more = [times.as_str(), e.location.trim()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
-        c.append(&gtk::Label::builder().label(&more).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "time-when"]).build());
-    }
-    let b = gtk::Button::builder().child(&Clip::new(&c, lines * line)).css_classes(["time-event", color_class(e.color).as_str()]).build();
+    let lines = if narrow { lines.min(12) } else { lines };
+    let inside: gtk::Widget = if narrow {
+        Name::new(&title, e.declined, line, lines).upcast()
+    } else {
+        let l = gtk::Label::builder().label(&title).xalign(0.0).wrap(lines > 1).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["time-text"]).lines(shown).ellipsize(gtk::pango::EllipsizeMode::End).build();
+        let attrs = gtk::pango::AttrList::new();
+        attrs.insert(gtk::pango::AttrInt::new_insert_hyphens(false));
+        if e.declined {
+            attrs.insert(gtk::pango::AttrInt::new_strikethrough(true));
+            l.add_css_class("declined");
+        }
+        l.set_attributes(Some(&attrs));
+        let c = vbox(0);
+        c.append(&l);
+        if with_time {
+            let more = [times.as_str(), e.location.trim()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
+            c.append(&gtk::Label::builder().label(&more).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["mono", "dim-label", "time-when"]).build());
+        }
+        Clip::new(&c, lines * line).upcast()
+    };
+    let b = gtk::Button::builder().child(&inside).css_classes(["time-event", color_class(e.color).as_str()]).build();
     if narrow {
         b.add_css_class("narrow");
     }
