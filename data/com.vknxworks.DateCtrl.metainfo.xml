@@ -60,6 +60,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.13" date="2026-12-23">
+      <description>
+        <p>The app lock's settings now say correctly that your phone checks the fingerprint.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.13</url>
+    </release>
     <release version="1.0.12" date="2026-12-23">
       <description>
         <p>Fixed: after changing a single occurrence, or the time of an event, the event's page kept showing the old title and time. Long messages are no longer cut off with large text.</p>
