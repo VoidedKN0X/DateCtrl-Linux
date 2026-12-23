@@ -392,8 +392,9 @@ fn render(ed: &Rc<Ed>) {
         let here = Zone::local();
         let sub = (z.offset_at(d.start) != here.offset_at(d.start)).then(|| f("On this phone: {start} – {end}", &[("start", &crate::fmt::time(d.start, &here)), ("end", &crate::fmt::time(d.end, &here))]));
         let e = ed.clone();
-        let r = action_row(t("Time zone"), sub.as_deref(), Some("web-browser-symbolic"), move || pick_zone(&e));
-        r.add_suffix(&gtk::Label::builder().label(zone_label(&z, d.start)).css_classes(["row-value"]).ellipsize(gtk::pango::EllipsizeMode::Start).max_width_chars(22).build());
+        // (Under the title, like Repeat: next to it the city's name was cut off at large text.)
+        let zone = zone_label(&z, d.start);
+        let r = action_row(t("Time zone"), Some(&sub.map_or(zone.clone(), |s| format!("{zone}\n{s}"))), Some("web-browser-symbolic"), move || pick_zone(&e));
         r.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         g.add(&r);
     }
@@ -514,8 +515,8 @@ fn date_time_row(ed: &Rc<Ed>, title: &str, ms: i64, ok: bool, z: &Zone, start: b
         r.add_css_class("error-row");
     }
     let t0 = z.local_at(ms);
-    let db = gtk::Button::builder().label(crate::fmt::date_medium(t0.date)).css_classes(["flat"]).valign(gtk::Align::Center).build();
-    let tb = gtk::Button::builder().label(crate::fmt::hm(t0.hour(), t0.minute())).css_classes(["flat", "accent"]).valign(gtk::Align::Center).build();
+    let db = gtk::Button::builder().label(crate::fmt::date_medium(t0.date)).css_classes(["flat", "snug"]).valign(gtk::Align::Center).build();
+    let tb = gtk::Button::builder().label(crate::fmt::hm(t0.hour(), t0.minute())).css_classes(["flat", "accent", "snug"]).valign(gtk::Align::Center).build();
     let e = ed.clone();
     db.connect_clicked(move |_| pick_date(&e, start));
     let e = ed.clone();

@@ -171,3 +171,5 @@ button.picker-cell.selected { color: var(--accent-fg-color); }
 .ctrl-blur-source { background-color: var(--window-bg-color); }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* Date and time next to each other in one row, with a long title at large text. */
+button.snug { padding-left: 6px; padding-right: 6px; }
