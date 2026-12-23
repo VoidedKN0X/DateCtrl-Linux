@@ -174,7 +174,7 @@
 "On this phone: {start} – {end}": "Auf diesem Smartphone: {start} – {end}",
 "On {day}, the weekday it starts on": "Am {day}, dem Wochentag des Beginns",
 "Only a date range": "Nur einen Zeitraum",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours.": "Nur starke Biometrie wie dein Fingerabdruck, geprüft von der sicheren Hardware des Smartphones. Die PIN wird nach einem Neustart und alle 72 Stunden trotzdem benötigt.",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.": "Dein Fingerabdruck, geprüft vom Smartphone selbst. Die PIN wird nach einem Neustart und alle 72 Stunden weiterhin gebraucht.",
 "Only the first {n} event of this file is imported.": "Nur der erste Termin ({n}) dieser Datei wird importiert.",
 "Only the first {n} events of this file are imported.": "Nur die ersten {n} Termine dieser Datei werden importiert.",
 "Only this event": "Nur dieser Termin",

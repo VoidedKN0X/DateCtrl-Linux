@@ -174,7 +174,7 @@
 "On this phone: {start} – {end}": "Op deze telefoon: {start} – {end}",
 "On {day}, the weekday it starts on": "Op {day}, de weekdag waarop ze begint",
 "Only a date range": "Alleen een periode",
-"Only strong biometrics such as your fingerprint, checked by the phone's secure hardware. The PIN is still needed after a restart and every 72 hours.": "Alleen sterke biometrie zoals je vingerafdruk, gecontroleerd door de beveiligde hardware van je telefoon. De pincode blijft nodig na een herstart en om de 72 uur.",
+"Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.": "Je vingerafdruk, gecontroleerd door de telefoon zelf. De pincode blijft nodig na een herstart en om de 72 uur.",
 "Only the first {n} event of this file is imported.": "Alleen de eerste {n} afspraak van dit bestand wordt geïmporteerd.",
 "Only the first {n} events of this file are imported.": "Alleen de eerste {n} afspraken van dit bestand worden geïmporteerd.",
 "Only this event": "Alleen deze afspraak",
