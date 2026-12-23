@@ -307,6 +307,24 @@ pub fn rid_string(series: &Event, ms: i64) -> String {
     }
 }
 
+/// Where the occurrence of [r] at [begin] is now, for a page that stays open while it is changed:
+/// a single event at its own time, an occurrence that was changed on its own as that component, and
+/// one of a series whose times moved as the nearest one. (component, begin, end).
+pub fn now_at(events: &[Event], info: &CalendarInfo, r: &EventRef, begin: i64) -> (EventRef, i64, i64) {
+    let Some(e) = events.iter().find(|e| e.r == *r) else { return (r.clone(), begin, begin) };
+    let own = (r.clone(), e.start, e.end);
+    if !e.repeating() || begin <= 0 {
+        return own;
+    }
+    let same: Vec<Event> = events.iter().filter(|x| x.r.uid == r.uid).cloned().collect();
+    if let Some(o) = same.iter().find(|o| !o.r.rid.is_empty() && o.rid_ms == Some(begin) && !o.cancelled) {
+        return (o.r.clone(), o.start, o.end);
+    }
+    let mut out = vec![];
+    instances(&same, info, begin - 2 * DAY_MS, begin + 40 * DAY_MS, &mut out);
+    out.iter().filter(|i| i.r == *r).min_by_key(|i| (i.begin - begin).abs()).map(|i| (r.clone(), i.begin, i.end)).unwrap_or(own)
+}
+
 /// Every occurrence of the events of one calendar between [from] and [to] (milliseconds).
 /// Changed occurrences replace the ones they stand for; cancelled ones are left out.
 pub fn instances(events: &[Event], info: &CalendarInfo, from: i64, to: i64, out: &mut Vec<Instance>) {
@@ -680,6 +698,27 @@ mod tests {
         assert_eq!(titles, ["Test", "Moved", "Test", "Test"]);
         assert_eq!(rid_string(&m, out[2].begin), "20270105T090000");
         assert_eq!(out[1].r.rid, "20261222T090000");
+    }
+
+    #[test]
+    fn page_follows_an_edit() {
+        let vtz = HashMap::new();
+        let zones = Zones { vtz: &vtz, local: Zone::named("Europe/Brussels").unwrap() };
+        let ev = |uid: &str, s: &str| read("c", ics::parse_one(&format!("BEGIN:VEVENT\r\nUID:{uid}\r\n{s}SUMMARY:T\r\nEND:VEVENT\r\n")).unwrap(), &zones).unwrap();
+        let daily = |h: &str| ev("d", &format!("DTSTART;TZID=Europe/Brussels:20261220T{h}00\r\nDTEND;TZID=Europe/Brussels:20261220T{h}30\r\nRRULE:FREQ=DAILY;COUNT=10\r\n"));
+        let at = |h: u32| Zone::named("Europe/Brussels").unwrap().to_ms(Date::new(2026, 12, 23).unwrap().at(h, 0));
+        let m = daily("0800");
+        // Unchanged: the same occurrence.
+        assert_eq!(now_at(&[m.clone()], &cal(), &m.r, at(8)), (m.r.clone(), at(8), at(8) + 30_000));
+        // Only this occurrence changed: its own component, at its new time.
+        let o = ev("d", "RECURRENCE-ID;TZID=Europe/Brussels:20261223T080000\r\nDTSTART;TZID=Europe/Brussels:20261223T110000\r\nDTEND;TZID=Europe/Brussels:20261223T120000\r\n");
+        assert_eq!(now_at(&[m.clone(), o.clone()], &cal(), &m.r, at(8)), (o.r.clone(), at(11), at(12)));
+        // The whole series moved: the same day at the new time.
+        let later = daily("1000");
+        assert_eq!(now_at(&[later.clone()], &cal(), &m.r, at(8)).1, at(10));
+        // A single event that moved: its own time.
+        let one = ev("s", "DTSTART;TZID=Europe/Brussels:20261223T150000\r\nDTEND;TZID=Europe/Brussels:20261223T160000\r\n");
+        assert_eq!(now_at(&[one.clone()], &cal(), &one.r, at(9)), (one.r.clone(), at(15), at(16)));
     }
 
     #[test]

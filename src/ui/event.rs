@@ -2,6 +2,9 @@
 //! An event's details (EventScreen.kt): time, calendar, repeat, place (opens in a maps app),
 //! description, reminders and the guest list with replies; share (as an .ics file), edit, delete.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use adw::prelude::*;
 use gtk::{gio, glib};
 
@@ -70,10 +73,15 @@ pub fn page(win: &Window, r: EventRef, begin: i64, end: i64) -> adw::NavigationP
     del.add_css_class("danger-icon");
     let edit = square_button("document-edit-symbolic", t("Edit"), || {});
     let page = sub_page(t("Event"), "event", &content, vec![share.clone().upcast(), del.clone().upcast(), edit.clone().upcast()]);
+    let at = Rc::new(RefCell::new((r, begin, end)));
     let refresh = {
-        let (w, r, content, share, del, edit) = (win.clone(), r.clone(), content.clone(), share.clone(), del.clone(), edit.clone());
+        let (w, at, content, share, del, edit) = (win.clone(), at.clone(), content.clone(), share.clone(), del.clone(), edit.clone());
         move || {
             clear(&content);
+            let (r, begin, end) = at.borrow().clone();
+            // After an edit: the changed occurrence, or the event's new time.
+            let (r, begin, end) = store::now_at(&r, begin).unwrap_or((r, begin, end));
+            at.replace((r.clone(), begin, end));
             match store::event(&r) {
                 None => {
                     share.set_visible(false);
@@ -94,12 +102,18 @@ pub fn page(win: &Window, r: EventRef, begin: i64, end: i64) -> adw::NavigationP
     refresh();
     events::on(Ev::Data, &content, refresh);
     {
-        let (w, r1) = (win.clone(), r.clone());
-        share.connect_clicked(move |_| share_event(&w, &r1));
-        let (w, r2) = (win.clone(), r.clone());
-        del.connect_clicked(move |_| ask_delete(&w, &r2, begin));
-        let (w, r3) = (win.clone(), r.clone());
-        edit.connect_clicked(move |_| crate::ui::edit::edit_event(&w, r3.clone(), begin));
+        let (w, a) = (win.clone(), at.clone());
+        share.connect_clicked(move |_| share_event(&w, &a.borrow().0));
+        let (w, a) = (win.clone(), at.clone());
+        del.connect_clicked(move |_| {
+            let (r, begin, _) = a.borrow().clone();
+            ask_delete(&w, &r, begin)
+        });
+        let (w, a) = (win.clone(), at);
+        edit.connect_clicked(move |_| {
+            let (r, begin, _) = a.borrow().clone();
+            crate::ui::edit::edit_event(&w, r, begin)
+        });
     }
     page
 }

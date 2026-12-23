@@ -503,6 +503,11 @@ pub fn event(r: &EventRef) -> Option<Event> {
     S.with(|s| s.borrow().cals.iter().find(|c| c.info.uid == r.cal).and_then(|c| c.events.iter().find(|e| e.r.uid == r.uid && e.r.rid == r.rid).cloned()))
 }
 
+/// Where the occurrence of [r] at [begin] is now ([crate::cal::event::now_at]).
+pub fn now_at(r: &EventRef, begin: i64) -> Option<(EventRef, i64, i64)> {
+    S.with(|s| s.borrow().cals.iter().find(|c| c.info.uid == r.cal).map(|c| crate::cal::event::now_at(&c.events, &c.info, r, begin)))
+}
+
 /// The series of a changed occurrence (or the event itself).
 pub fn series(r: &EventRef) -> Option<Event> {
     event(&EventRef { rid: String::new(), ..r.clone() })
