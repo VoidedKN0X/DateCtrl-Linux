@@ -6,7 +6,7 @@
 list.boxed-list > row { border-color: var(--ctrl-divider); }
 /* An account's calendars: an edge in the raised tone, no fill. */
 list.boxed-list.outline-list { background: transparent; box-shadow: inset 0 0 0 1px var(--ctrl-divider); }
-button:not(.circular):not(.flat):not(.pill):not(.chip):not(.ctrl-tab):not(.month-cell):not(.accent-button):not(.color-chip):not(.event-card):not(.outline-button):not(.pin-key):not(.profile-button) { border-radius: 14px; }
+button:not(.circular):not(.flat):not(.pill):not(.chip):not(.ctrl-tab):not(.month-cell):not(.time-event):not(.day-head):not(.view-choice):not(.more-above):not(.accent-button):not(.color-chip):not(.event-card):not(.outline-button):not(.pin-key):not(.profile-button) { border-radius: 14px; }
 entry, .entry { border-radius: 16px; }
 .dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
 /* Settings groups (Group): the label 16 in from the card's edge, the footer too. */
@@ -139,6 +139,24 @@ button.month-cell.today .day-num { color: var(--accent-color); font-weight: 600;
 button.month-cell.selected { background: var(--accent-bg-color); }
 button.month-cell.selected .day-num { color: var(--accent-fg-color); font-weight: 600; }
 button.month-cell.selected .dot { background-color: var(--accent-fg-color); }
+.tab-title.day-title { font-size: 14pt; }
+/* Month, week or day; and the week and day with their hours. */
+.view-switch { background: var(--ctrl-raised); border-radius: 999px; padding: 3px; }
+button.view-choice { min-height: 38px; padding: 0 4px; border-radius: 999px; background: transparent; box-shadow: none; color: var(--ctrl-muted); font-weight: 600; }
+button.view-choice:checked { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+button.day-head { min-height: 0; min-width: 0; padding: 4px 0; border-radius: 999px; background: transparent; box-shadow: none; font-weight: normal; }
+.day-name { font-family: monospace; font-size: 7.5pt; color: var(--ctrl-muted); }
+.day-number { font-size: 12pt; font-weight: 600; }
+button.day-head.today .day-name, button.day-head.today .day-number { color: var(--accent-color); }
+button.more-above { min-height: 0; min-width: 0; padding: 3px 0; background: transparent; box-shadow: none; font-family: monospace; font-size: 7.5pt; color: var(--ctrl-muted); }
+button.time-event { min-height: 0; min-width: 0; padding: 4px 4px 1px 12px; border-radius: 10px; font-weight: normal; }
+button.time-event.narrow { padding: 1px 1px 1px 4px; border-radius: 6px; }
+.time-text { font-size: 10.5pt; font-weight: 600; }
+.time-text-narrow { font-size: 7.5pt; }
+.time-text.declined, .time-text-narrow.declined { color: var(--ctrl-muted); }
+.time-when { font-size: 8.5pt; }
+.now-dot { min-width: 8px; min-height: 8px; border-radius: 999px; background: var(--accent-color); }
+.now-rule { min-height: 2px; background: var(--accent-color); }
 .dot { min-width: 5px; min-height: 5px; border-radius: 999px; }
 .color-dot { border-radius: 999px; }
 .color-bar { border-radius: 2px; }

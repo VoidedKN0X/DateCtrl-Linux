@@ -29,5 +29,10 @@
 "Try again": "Réessayer",
 "Use as default calendar": "Utiliser comme agenda par défaut",
 "DateCtrl starts with your phone (without a window) and shows reminders while it's closed. Off: reminders only show while DateCtrl is open.": "DateCtrl démarre avec votre téléphone (sans fenêtre) et affiche les rappels même fermé. Désactivé : les rappels ne s'affichent que tant que DateCtrl est ouvert.",
-"Run in the background": "Fonctionner en arrière-plan"
+"Run in the background": "Fonctionner en arrière-plan",
+"Week": "Semaine",
+"Day": "Jour",
+"Week {n}": "Semaine {n}",
+"Previous week": "Semaine précédente",
+"Next week": "Semaine suivante"
 }

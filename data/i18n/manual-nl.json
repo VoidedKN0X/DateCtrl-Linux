@@ -29,5 +29,10 @@
 "Try again": "Opnieuw proberen",
 "Use as default calendar": "Gebruiken als standaardagenda",
 "DateCtrl starts with your phone (without a window) and shows reminders while it's closed. Off: reminders only show while DateCtrl is open.": "DateCtrl start met je telefoon (zonder venster) en toont herinneringen terwijl het gesloten is. Uit: herinneringen verschijnen alleen terwijl DateCtrl open is.",
-"Run in the background": "Op de achtergrond draaien"
+"Run in the background": "Op de achtergrond draaien",
+"Week": "Week",
+"Day": "Dag",
+"Week {n}": "Week {n}",
+"Previous week": "Vorige week",
+"Next week": "Volgende week"
 }

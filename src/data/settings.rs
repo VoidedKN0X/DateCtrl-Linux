@@ -41,12 +41,23 @@ impl WeekStart {
     }
 }
 
+/// What the first tab shows.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum View {
+    #[default]
+    Month,
+    Week,
+    Day,
+}
+
 /// Seconds away before the app lock asks again; -1 = only when the app restarts.
 pub const LOCK_TIMEOUTS: [i64; 6] = [0, 60, 300, 900, 3600, -1];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
+    pub view: View,
     pub week_start: WeekStart,
     /// Reminder for new events, in minutes before (-1: none).
     pub default_reminder: i32,
@@ -75,6 +86,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
+            view: View::Month,
             week_start: WeekStart::Phone,
             default_reminder: 10,
             default_duration: 60,

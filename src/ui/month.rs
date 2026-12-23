@@ -43,13 +43,31 @@ fn first_of_grid(month: Date, first_wd: u32) -> Date {
     d.add_days(-((d.weekday() as i64 - first_wd as i64).rem_euclid(7)))
 }
 
+/// The first tab: the month, or the week or day with their hours (time.rs).
 pub fn view(win: &Window) -> gtk::Widget {
+    let (month, pick_month) = month(win);
+    let (time, pick_time) = crate::ui::time::view(win);
+    let stack = gtk::Stack::builder().vhomogeneous(false).build();
+    stack.add_named(&month, Some("month"));
+    stack.add_named(&time, Some("time"));
+    let is_month = || settings::load().view == settings::View::Month;
+    stack.set_visible_child_name(if is_month() { "month" } else { "time" });
+    let st = stack.clone();
+    events::on(Event::Settings, &stack, move || st.set_visible_child_name(if is_month() { "month" } else { "time" }));
+    win.set_select_day(Rc::new(move |d| if is_month() { pick_month(d) } else { pick_time(d) }));
+    stack.upcast()
+}
+
+fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     let col = column();
     let today_b = square_button("datectrl-today-symbolic", t("Today"), || {});
     let quick_b = square_button("datectrl-bolt-symbolic", t("Quick add"), || {});
     let add_b = square_button("list-add-symbolic", t("New event"), || {});
     let (title_row, title, year) = crate::ui::home::tab_title("", Some(""), &[today_b.clone(), quick_b.clone(), add_b.clone()]);
     col.append(&title_row);
+    let switch = crate::ui::time::view_switch();
+    switch.set_margin_bottom(8);
+    col.append(&switch);
     let weekdays = hbox(0);
     weekdays.set_homogeneous(false);
     col.append(&weekdays);
@@ -135,9 +153,9 @@ pub fn view(win: &Window) -> gtk::Widget {
             }
         });
     }
-    {
+    let pick = {
         let s = st.clone();
-        win.set_select_day(Rc::new(move |d: Date| {
+        Rc::new(move |d: Date| {
             if d.first_of_month() != s.shown.get() {
                 s.shown.set(d.first_of_month());
                 rebuild(&s);
@@ -145,8 +163,8 @@ pub fn view(win: &Window) -> gtk::Widget {
                 mark_selected(&s);
                 fill_day(&s);
             }
-        }));
-    }
+        }) as Rc<dyn Fn(Date)>
+    };
     rebuild(&st);
     // For checking on a device: DATECTRL_SWIPE=-1|1 swipes to the month before or after, twice.
     if let Some(dir) = crate::test_env("DATECTRL_SWIPE").ok().and_then(|v| v.parse::<i32>().ok()) {
@@ -164,7 +182,13 @@ pub fn view(win: &Window) -> gtk::Widget {
     let sc = scrolled(&col);
     for e in [Event::Data, Event::Settings] {
         let s = st.clone();
-        events::on(e, &col, move || rebuild(&s));
+        events::on(e, &col, move || {
+            // Behind the week or the day it waits; switching back is a change of the settings too.
+            if settings::load().view == settings::View::Month {
+                s.shown.set(s.win.selected_day().first_of_month());
+                rebuild(&s);
+            }
+        });
     }
     // The day marked as today moves on at midnight.
     {
@@ -183,7 +207,7 @@ pub fn view(win: &Window) -> gtk::Widget {
             glib::ControlFlow::Continue
         });
     }
-    sc.upcast()
+    (sc.upcast(), pick)
 }
 
 fn rebuild(s: &Rc<State>) {

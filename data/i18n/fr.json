@@ -315,5 +315,10 @@
 "Already on the guest list": "Déjà dans la liste des invités",
 "Your calendar's server sends the invitations, changes and cancellations, when it offers that.": "Le serveur de votre agenda envoie les invitations, les modifications et les annulations, s'il le permet.",
 "This calendar can't invite guests: the guest list isn't saved with the event.": "Cet agenda ne peut pas inviter : la liste des invités n'est pas enregistrée avec l'événement.",
-"Add": "Ajouter"
+"Add": "Ajouter",
+"Week": "Semaine",
+"Day": "Jour",
+"Week {n}": "Semaine {n}",
+"Previous week": "Semaine précédente",
+"Next week": "Semaine suivante"
 }

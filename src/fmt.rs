@@ -115,6 +115,11 @@ pub fn hm(h: u32, m: u32) -> String {
     }
 }
 
+/// "14:00" or "2 PM": a whole hour beside the grid.
+pub fn hour(h: u32) -> String {
+    if use_24h() { hm(h, 0) } else { hm(h, 0).replace(":00", "") }
+}
+
 pub fn time(ms: i64, z: &Zone) -> String {
     let t = z.local_at(ms);
     hm(t.hour(), t.minute())

@@ -27,6 +27,7 @@ pub fn color_class(color: u32) -> String {
         let mut s = s.borrow_mut();
         if s.1.insert(c) {
             s.2.push_str(&format!(".{name} {{ background-color: #{c:06x}; }}\n.{name}.faded {{ background-color: alpha(#{c:06x}, 0.4); }}\n"));
+            s.2.push_str(&format!("button.time-event.{name} {{ background: color-mix(in srgb, #{c:06x} 32%, var(--window-bg-color)); box-shadow: inset 4px 0 0 #{c:06x}; }}\nbutton.time-event.narrow.{name} {{ box-shadow: inset 2px 0 0 #{c:06x}; }}\nbutton.time-event.faded.{name} {{ background: color-mix(in srgb, #{c:06x} 12%, var(--window-bg-color)); }}\n"));
             let text = s.2.clone();
             let css = s.0.get_or_insert_with(|| {
                 let p = gtk::CssProvider::new();

@@ -16,6 +16,8 @@ pub mod month;
 pub mod quick;
 pub mod rows;
 pub mod settings;
+pub mod time;
+pub mod timegrid;
 pub mod widgets;
 pub mod window;
 pub mod you;

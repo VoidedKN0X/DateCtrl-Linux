@@ -315,5 +315,10 @@
 "Already on the guest list": "Staat al op de gastenlijst",
 "Your calendar's server sends the invitations, changes and cancellations, when it offers that.": "De server van je agenda verstuurt de uitnodigingen, wijzigingen en annuleringen, als die dat kan.",
 "This calendar can't invite guests: the guest list isn't saved with the event.": "Deze agenda kan geen gasten uitnodigen: de gastenlijst wordt niet bij de afspraak bewaard.",
-"Add": "Toevoegen"
+"Add": "Toevoegen",
+"Week": "Week",
+"Day": "Dag",
+"Week {n}": "Week {n}",
+"Previous week": "Vorige week",
+"Next week": "Volgende week"
 }

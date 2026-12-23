@@ -4,7 +4,7 @@
 
 **A private, offline calendar that replaces your phone's calendar.** A native GTK4/libadwaita port of the Android app [DateCtrl](https://github.com/VoidedKN0X/DateCtrl) for Linux phones (postmarketOS, Mobian, any distribution with Phosh or another mobile shell).
 
-DateCtrl shows and edits the events in your phone's calendar storage, Evolution Data Server: calendars on the phone itself and from your accounts (GNOME Online Accounts, CalDAV, Google, Exchange and others that sync through their own apps). Month view, an agenda with search, repeating events, reminders as notifications, and "Add to calendar" for other apps. It never goes online and keeps no copy of your events of its own.
+DateCtrl shows and edits the events in your phone's calendar storage, Evolution Data Server: calendars on the phone itself and from your accounts (GNOME Online Accounts, CalDAV, Google, Exchange and others that sync through their own apps). Month, week and day view, an agenda with search, repeating events, reminders as notifications, and "Add to calendar" for other apps. It never goes online and keeps no copy of your events of its own.
 
 Part of the Ctrl series by VKNXWorks.
 
@@ -20,6 +20,7 @@ Part of the Ctrl series by VKNXWorks.
 
 - **Works fully offline.** DateCtrl never goes online. It reads and writes the phone's own calendar storage (Evolution Data Server, the same storage GNOME Calendar uses), so accounts keep syncing through their own apps
 - **Month view** with a dot per event under each day, swipe between months, Today, week numbers if you want them, and the chosen day's events below
+- **Week and day view** with the hours: switch above the month, swipe or use the arrows for other weeks and days, a line shows the time now, whole-day events stand on top, and a tap on an empty hour starts a new event there. The app remembers which view you used
 - **Agenda:** today in a ring that fills as the day goes by, then upcoming events day by day, three months ahead and more on request. **Search** looks through every event in your calendars, past and future, by title, place or description
 - **Quick add:** type "dentist friday 14:00", "tandarts vrijdag om 14u", "dentiste vendredi à 14h30" or "Zahnarzt Freitag um 14 Uhr" (English, Dutch, French or German), check what it understood and finish in the editor. Read on the phone, never sent anywhere
 - **Events** with title, all-day or start and end time, repeat (daily, weekly, monthly, yearly, or custom: every N days, weeks, months or years, until a date or a number of times; other repeats from other apps are kept), its own time zone, calendar, place, description and up to five reminders from 5 minutes to 2 weeks before or a custom time up to 4 weeks. A warning shows when it overlaps another event. Repeating events can be changed or deleted for one occurrence or the whole series
