@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.14 (2026-12-23)
+
+New: a week view and a day view with the hours, next to the month. Swipe between weeks or days, tap an event to open it, or tap an empty hour to add one.
+
 ## v1.0.13 (2026-12-23)
 
 The app lock's settings now say correctly that your phone checks the fingerprint.
