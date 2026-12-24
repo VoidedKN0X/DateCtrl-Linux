@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.16 (2026-12-24)
+
+After too many wrong PINs, a wait that has run out no longer begins again when DateCtrl is started again; a running one goes on. A phone keyring that doesn't answer is no longer taken for a wrong PIN. The app's name and description in the software store are translated into Dutch, French and German.
+
 ## v1.0.15 (2026-12-23)
 
 Week view: long words in event names no longer break just anywhere. A word that nearly fits is written a little smaller so that it stays whole, and a longer one is broken with a hyphen, never leaving one letter alone on a line.
