@@ -90,6 +90,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.17" date="2026-12-24">
+      <description>
+        <p>The app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.17</url>
+    </release>
     <release version="1.0.16" date="2026-12-24">
       <description>
         <p>After too many wrong PINs, a wait that has run out no longer begins again when DateCtrl is started again; a running one goes on. A phone keyring that doesn't answer is no longer taken for a wrong PIN. The app's name and description in the software store are translated into Dutch, French and German.</p>

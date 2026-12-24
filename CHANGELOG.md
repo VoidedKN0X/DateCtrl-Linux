@@ -4,6 +4,11 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.17 (2026-12-24)
+
+the app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.
+Fixed: opening a menu no longer counts as leaving the app, so it doesn't lock DateCtrl.
+
 ## v1.0.16 (2026-12-24)
 
 After too many wrong PINs, a wait that has run out no longer begins again when DateCtrl is started again; a running one goes on. A phone keyring that doesn't answer is no longer taken for a wrong PIN. The app's name and description in the software store are translated into Dutch, French and German.

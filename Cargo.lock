@@ -257,7 +257,7 @@ dependencies = [
 
 [[package]]
 name = "datectrl"
-version = "1.0.16"
+version = "1.0.17"
 dependencies = [
  "aes-gcm",
  "async-channel",
