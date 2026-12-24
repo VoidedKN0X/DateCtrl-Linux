@@ -11,6 +11,7 @@ pub mod flat;
 pub mod glow;
 pub mod home;
 pub mod import;
+pub mod cover;
 pub mod lock;
 pub mod month;
 pub mod quick;

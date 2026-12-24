@@ -196,14 +196,11 @@ fn refused(r: PinResult) -> &'static str {
 
 /// The lock screen over the whole window, until the PIN or a fingerprint unlocks it.
 pub fn lock_screen(win: &Window) {
-    let page_cell: Rc<RefCell<Option<adw::NavigationPage>>> = Rc::new(RefCell::new(None));
     let done = {
-        let (w, pc) = (win.clone(), page_cell.clone());
+        let w = win.clone();
         Rc::new(move || {
             lock::unlocked();
-            if let Some(p) = pc.borrow().as_ref() {
-                close_page(w.nav(), p);
-            }
+            crate::ui::cover::hide(w.widget());
             w.unlocked();
         })
     };
@@ -251,14 +248,16 @@ pub fn lock_screen(win: &Window) {
     let p = pad(t("Unlock DateCtrl"), submit, fingerprint.clone());
     pad_cell.replace(Some(p.clone()));
     p.set_message(if lock::fingerprint_enabled() && lock::pin_required() { t("Enter your PIN. It's needed after a restart and every 72 hours.") } else { t("Enter your PIN") }, false);
-    let w = win.clone();
-    p.bottom.append(&flat(t("Forgot PIN?"), move |_| forgot(&w)));
+    let (w, p2) = (win.clone(), Rc::downgrade(&p));
+    p.bottom.append(&flat(t("Forgot PIN?"), move |_| {
+        if let Some(p) = p2.upgrade() {
+            forgot(&w, &p);
+        }
+    }));
     if lock::lockout_remaining() > 0 {
         lockout_ticker(&p);
     }
-    let page = adw::NavigationPage::builder().title(t("Locked")).tag("lock").child(&scrolled(&p.root)).can_pop(false).build();
-    page_cell.replace(Some(page.clone()));
-    win.nav().push(&page);
+    crate::ui::cover::show(win.widget(), &scrolled(&p.root));
     p.root.grab_focus();
     if let Some(fp) = fingerprint {
         glib::idle_add_local_once(move || fp());
@@ -266,27 +265,27 @@ pub fn lock_screen(win: &Window) {
     // For checking "Forgot PIN?" on a device: DATECTRL_FORGOT=1 (with DATECTRL_AUTO=ok to confirm).
     if crate::test_env_os("DATECTRL_FORGOT").is_some() {
         unsafe { std::env::remove_var("DATECTRL_FORGOT") };
-        let w = win.clone();
-        glib::timeout_add_local_once(std::time::Duration::from_secs(2), move || forgot(&w));
+        let (w, p) = (win.clone(), p.clone());
+        glib::timeout_add_local_once(std::time::Duration::from_secs(2), move || forgot(&w, &p));
     }
 }
 
 /// "Forgot PIN?": the PIN can't be recovered. DateCtrl resets its own settings and turns the lock
 /// off, after the phone's owner confirms with the phone's own password (polkit).
 /// Calendars and events are not touched: they belong to the phone's calendar storage.
-fn forgot(win: &Window) {
-    let w = win.clone();
-    confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. DateCtrl will reset its own settings and turn the app lock off. Your calendars and events are not deleted. If your phone has a screen lock, you'll confirm with it first."), t("Reset the app lock"), true, move || {
-        let w2 = w.clone();
+fn forgot(win: &Window, pad: &Rc<Pad>) {
+    let (w, pad) = (win.clone(), pad.clone());
+    crate::ui::cover::own(|| confirm(win.widget(), t("Forgot your PIN?"), t("The PIN can't be recovered. DateCtrl will reset its own settings and turn the app lock off. Your calendars and events are not deleted. If your phone has a screen lock, you'll confirm with it first."), t("Reset the app lock"), true, move || {
+        let (w2, pad) = (w.clone(), pad.clone());
         rt::spawn_local(async move {
             // The phone's own password, through its polkit prompt: without it anyone holding the
             // unlocked phone could take the app lock off here.
             if !crate::data::guard::phone_password().await {
-                w2.toast(t("Couldn't show the screen lock prompt"));
+                pad.set_message(t("Couldn't show the screen lock prompt"), true);
                 return;
             }
             if !rt::run(lock::reset()).await {
-                w2.toast(t("This phone's keyring didn't answer, so the lock is still on. Try again."));
+                pad.set_message(t("This phone's keyring didn't answer, so the lock is still on. Try again."), true);
                 return;
             }
             crate::reminders::reset();
@@ -296,11 +295,15 @@ fn forgot(win: &Window) {
             crate::theme::set_options(s.wallpaper_colour, s.reduce_transparency);
             crate::bg::update();
             lock::unlocked();
+            crate::ui::cover::hide(w2.widget());
+            if let Some(d) = w2.widget().visible_dialog() {
+                d.force_close();
+            }
             crate::events::emit(crate::events::Event::Settings);
             crate::events::emit(crate::events::Event::Data);
             w2.show_main();
         });
-    });
+    }));
 }
 
 /// A PIN flow page: [steps] decides what happens with each PIN entered.
