@@ -4,6 +4,14 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.18 (2026-12-25)
+
+a damaged settings, reminder or lock file is no longer written over: it is kept under another name and you are told once, and the app lock stays on. "Forgot PIN?" now says so when the old settings couldn't be removed. The keys of the PIN page no longer move when a message appears.
+
+**New:** haptic feedback in the same places as the Android version. It follows the phone's own feedback setting.
+
+Tested on a Fairphone 6 with a made-up calendar: a damaged reminder file and lock files, a silent keyring, the PIN page, and updating from 1.0.17 with a PIN set. A damaged settings file was only tried in automatic tests. The haptics were checked without anyone feeling them on the phone.
+
 ## v1.0.17 (2026-12-24)
 
 the app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.

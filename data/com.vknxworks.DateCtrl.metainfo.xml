@@ -90,6 +90,13 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.18" date="2026-12-25">
+      <description>
+        <p>A damaged settings, reminder or lock file is no longer written over: it is kept under another name and you are told once, and the app lock stays on. "Forgot PIN?" now says so when the old settings couldn't be removed. The keys of the PIN page no longer move when a message appears.</p>
+        <p>Haptic feedback in the same places as the Android version. It follows the phone's own feedback setting.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.18</url>
+    </release>
     <release version="1.0.17" date="2026-12-24">
       <description>
         <p>The app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.</p>
