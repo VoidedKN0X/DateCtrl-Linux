@@ -48,16 +48,21 @@ struct State {
     shown: Vec<String>,
 }
 
-fn path() -> std::path::PathBuf {
+pub fn path() -> std::path::PathBuf {
     paths::files_dir().join("reminders.json")
 }
 
+/// Reads the file: that is what finds damage.
+pub fn check() {
+    load();
+}
+
 fn load() -> State {
-    std::fs::read(path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    crate::intact::load(&path())
 }
 
 fn save(s: &State) {
-    let _ = paths::write_atomic(&path(), &serde_json::to_vec(s).unwrap_or_default());
+    let _ = crate::intact::write(&path(), &serde_json::to_vec(s).unwrap_or_default());
 }
 
 /// One due alarm.
