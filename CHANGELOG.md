@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.19 (2026-12-26)
+
+DateCtrl now says so when a setting can't be saved, for example because the phone's storage is full, and shows the setting as it really is. A snoozed reminder that couldn't be saved is named in Settings (only checked by an automatic test). Turning on fingerprint unlock asks for your PIN first. Tried on the phone with a made-up calendar: a setting that couldn't be saved and the update from 1.0.18 with a PIN. The fingerprint part was tried with a stand-in reader, not with a real finger.
+
 ## v1.0.18 (2026-12-25)
 
 a damaged settings, reminder or lock file is no longer written over: it is kept under another name and you are told once, and the app lock stays on. "Forgot PIN?" now says so when the old settings couldn't be removed. The keys of the PIN page no longer move when a message appears.
