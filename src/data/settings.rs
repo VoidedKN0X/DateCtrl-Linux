@@ -137,14 +137,19 @@ pub fn load() -> Settings {
     s
 }
 
-/// Saves a change; returns the settings after it. A storage failure keeps the change in memory.
+/// Saves a change; returns the settings after it. A storage failure keeps the change in memory, and is said (saved.rs).
 pub fn update(f: impl FnOnce(&mut Settings)) -> Settings {
+    change(f).0
+}
+
+/// As [update], and whether it was saved.
+pub fn change(f: impl FnOnce(&mut Settings)) -> (Settings, bool) {
     let mut s = load();
     f(&mut s);
     let s = sanitise(s);
     *CACHE.lock().unwrap() = Some(s.clone());
-    let _ = crate::intact::write(&path(), &serde_json::to_vec_pretty(&s).unwrap_or_default());
-    s
+    let ok = crate::saved::json(&s, |b| crate::intact::write(&path(), b));
+    (s, ok)
 }
 
 /// Back to the defaults ("Forgot PIN?"). False: the old ones are still there.

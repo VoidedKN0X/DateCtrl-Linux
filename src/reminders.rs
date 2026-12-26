@@ -39,7 +39,7 @@ pub struct Snooze {
     pub at: i64,
 }
 
-#[derive(Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 struct State {
     last_check: i64,
@@ -57,12 +57,36 @@ pub fn check() {
     load();
 }
 
+thread_local! {
+    /// What couldn't be saved, so that a snoozed reminder still comes back while DateCtrl runs, and one that was shown
+    /// isn't shown again at every check.
+    static UNSAVED: std::cell::RefCell<Option<State>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Settings says so with the reminders.
+pub fn unsaved() -> bool {
+    UNSAVED.with(|u| u.borrow().is_some())
+}
+
 fn load() -> State {
-    crate::intact::load(&path())
+    UNSAVED.with(|u| u.borrow().clone()).unwrap_or_else(|| crate::intact::load(&path()))
 }
 
 fn save(s: &State) {
-    let _ = crate::intact::write(&path(), &serde_json::to_vec(s).unwrap_or_default());
+    if save_to(&path(), s) {
+        crate::events::emit(crate::events::Event::Settings);
+    }
+}
+
+/// True: whether it can be saved has changed. (Said once, not at every check.)
+fn save_to(p: &std::path::Path, s: &State) -> bool {
+    let r = serde_json::to_vec(s).map_err(std::io::Error::other).and_then(|b| crate::intact::write(p, &b));
+    let failed = r.is_err();
+    let before = UNSAVED.with(|u| u.replace(failed.then(|| s.clone()))).is_some();
+    if failed && !before {
+        crate::saved::tell(r);
+    }
+    failed != before
 }
 
 /// One due alarm.
@@ -336,6 +360,7 @@ pub fn reset() {
         crate::app::withdraw(id);
     }
     let _ = std::fs::remove_file(path());
+    UNSAVED.with(|u| u.replace(None));
     invalidate();
 }
 
@@ -360,6 +385,24 @@ pub fn test_now() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A reminder snoozed while nothing can be saved comes back all the same, and is saved when it can be.
+    #[test]
+    fn an_unsaved_snooze_is_kept() {
+        let d = std::env::temp_dir().join(format!("datectrl-snooze-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let p = d.join("reminders.json");
+        // (A folder with something in it is in the way.)
+        std::fs::create_dir_all(p.join("x")).unwrap();
+        let s = State { last_check: 5, snoozes: vec![Snooze { key: "k".into(), begin: 1, end: 2, all_day: false, at: 3 }], shown: vec![] };
+        assert!(save_to(&p, &s) && unsaved());
+        assert!(!save_to(&p, &s) && unsaved());
+        assert!(load().snoozes == s.snoozes && load().last_check == 5);
+        std::fs::remove_dir_all(&p).unwrap();
+        assert!(save_to(&p, &load()) && !unsaved());
+        assert_eq!(crate::intact::load::<State>(&p).snoozes, s.snoozes);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn token_must_match() {

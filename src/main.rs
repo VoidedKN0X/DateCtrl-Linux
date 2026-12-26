@@ -14,6 +14,7 @@ mod i18n;
 mod intact;
 mod reminders;
 mod rt;
+mod saved;
 #[cfg(feature = "testhooks")]
 mod selftest;
 mod theme;

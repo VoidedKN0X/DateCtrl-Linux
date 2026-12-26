@@ -127,6 +127,11 @@ fn build(win: &Window, col: &gtk::Box) {
         footer.push_str(t("Evolution's reminder service is running on this phone and shows these reminders, so DateCtrl leaves them to it."));
     }
     let g = group(Some(t("Reminders")), Some(&footer));
+    if crate::reminders::unsaved() {
+        let r = adw::ActionRow::builder().title(t("Snoozed reminders can't be saved")).subtitle(t("Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.")).build();
+        r.add_prefix(&crate::ui::widgets::row_tile("dialog-warning-symbolic"));
+        g.add(&r);
+    }
     g.add(&switch_row(t("Show reminders"), Some(t("Notifications when an event's reminder is due, with Snooze (10 minutes) and Dismiss")), Some("preferences-system-notifications-symbolic"), s.reminders, |on| {
         set(|s| s.reminders = on);
         crate::bg::update();
@@ -201,19 +206,30 @@ fn build(win: &Window, col: &gtk::Box) {
         let fp = switch_row(t("Unlock with fingerprint"), Some(t("Your fingerprint, checked by the phone itself. The PIN is still needed after a restart and every 72 hours.")), Some("auth-fingerprint-symbolic"), fp_on, {
             let w = win.clone();
             move |on| {
-                let w = w.clone();
-                rt::spawn_local(async move {
-                    if !on {
-                        rt::run(lock::disable_fingerprint()).await;
+                if !on {
+                    rt::spawn_local(async { rt::run(lock::disable_fingerprint()).await });
+                    return;
+                }
+                // (Left without the PIN: this page is built again, with the row off.)
+                let (w2, at) = (w.clone(), lock::locks());
+                crate::ui::lock::before_fingerprint(&w, std::rc::Rc::new(move || {
+                    if lock::locks() != at {
                         return;
                     }
                     // Confirm your fingerprint once before it can unlock.
-                    let ok = lock::verify_fingerprint().await && rt::run(lock::enable_fingerprint()).await;
-                    if !ok {
-                        w.toast(t("Couldn't set up fingerprint unlock"));
+                    let w = w2.clone();
+                    w.toast(t("Touch the fingerprint sensor"));
+                    rt::spawn_local(async move {
+                        let ok = lock::verify_fingerprint_since(at).await && rt::run(lock::enable_fingerprint()).await;
+                        if lock::locks() != at {
+                            return;
+                        }
+                        if !ok {
+                            w.toast(t("Couldn't set up fingerprint unlock"));
+                        }
                         events::emit(Event::Settings);
-                    }
-                });
+                    });
+                }));
             }
         });
         if !fp_on {
@@ -271,9 +287,11 @@ fn confirm_restore(win: &Window, b: settings::Backup) {
     let date: String = b.created_at.clone().unwrap_or_else(|| "?".into()).chars().take(10).collect();
     let w = win.clone();
     confirm(win.widget(), t("Import settings?"), &f("The settings from the file of {date} replace these settings here: first day of the week, week numbers, default length and reminder for new events, and reminder notifications. Hide in screenshots and Hide in recent apps are only turned on, never off. Your events, calendars, default calendar and app lock stay as they are.", &[("date", &date)]), t("Import"), false, move || {
-        settings::update(|s| settings::apply_backup(&b, s));
+        let ok = settings::change(|s| settings::apply_backup(&b, s)).1;
         crate::bg::update();
         events::emit(Event::Settings);
-        w.toast(t("Settings imported"));
+        if ok {
+            w.toast(t("Settings imported"));
+        }
     });
 }

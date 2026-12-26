@@ -1,4 +1,5 @@
 {
+ "Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
 "\"{title}\" is deleted from its calendar. Calendars from accounts delete it everywhere they sync.": "„{title}“ wird aus seinem Kalender gelöscht. Kalender aus Konten löschen ihn überall, wo sie synchronisieren.",
 "(No title)": "(Kein Titel)",
 "A settings file holds the month view, new-event defaults and reminder settings. It never holds events (export those as an .ics file), the default calendar, the app lock or its PIN.": "Eine Einstellungsdatei enthält die Monatsansicht, die Vorgaben für neue Termine und die Erinnerungseinstellungen. Sie enthält nie Termine (exportiere diese als .ics-Datei), den Standardkalender, die App-Sperre oder ihre PIN.",
@@ -332,5 +333,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-Sperre: Was sie gespeichert hatte, war beschädigt, deshalb ist die Sperre jetzt aus. Lege wieder eine PIN fest.",
 "Settings: some are back to what they were at the start. Check them.": "Einstellungen: Einige sind wieder wie am Anfang. Prüfe sie.",
 "Snoozed reminders: some may be missing.": "Schlummernde Erinnerungen: Einige können fehlen.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal.",
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"Snoozed reminders can't be saved": "Schlummernde Erinnerungen können nicht gespeichert werden",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Ist der Speicher dieses Telefons voll? Bis wieder Platz ist, kommt eine schlummernde Erinnerung nur zurück, solange DateCtrl weiterläuft."
 }

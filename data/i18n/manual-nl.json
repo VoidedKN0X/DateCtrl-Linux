@@ -1,4 +1,5 @@
 {
+"Touch the fingerprint sensor": "Raak de vingerafdruksensor aan",
 "Add a calendar on this phone, or add an account with a calendar (for example in Online Accounts) in the phone's settings.": "Voeg een kalender toe op deze telefoon, of voeg in de instellingen van je telefoon een account met een kalender toe (bijvoorbeeld bij Online-accounts).",
 "Another app is your default calendar app": "Een andere app is je standaard agenda-app",
 "Calendar files (.ics)": "Agendabestanden (.ics)",
@@ -44,5 +45,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-vergrendeling: wat ervan was opgeslagen, was beschadigd, dus de vergrendeling staat nu uit. Stel opnieuw een pincode in.",
 "Settings: some are back to what they were at the start. Check them.": "Instellingen: sommige staan weer zoals in het begin. Kijk ze na.",
 "Snoozed reminders: some may be missing.": "Gesnoozede herinneringen: er kunnen er ontbreken.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Niet alles kon gewist worden, dus blijft de app-vergrendeling aan. Probeer opnieuw."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Niet alles kon gewist worden, dus blijft de app-vergrendeling aan. Probeer opnieuw.",
+"This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
+"Snoozed reminders can't be saved": "Gesnoozede herinneringen kunnen niet worden opgeslagen",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Is de opslag van deze telefoon vol? Tot er plaats is, komt een gesnoozede herinnering alleen terug zolang DateCtrl blijft draaien."
 }

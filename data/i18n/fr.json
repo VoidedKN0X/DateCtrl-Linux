@@ -1,4 +1,5 @@
 {
+ "Touch the fingerprint sensor": "Touchez le capteur d'empreintes",
 "\"{title}\" is deleted from its calendar. Calendars from accounts delete it everywhere they sync.": "« {title} » est supprimé de son agenda. Les agendas de comptes le suppriment partout où ils se synchronisent.",
 "(No title)": "(Sans titre)",
 "A settings file holds the month view, new-event defaults and reminder settings. It never holds events (export those as an .ics file), the default calendar, the app lock or its PIN.": "Un fichier de paramètres contient la vue mensuelle, les valeurs par défaut des nouveaux événements et les paramètres des rappels. Il ne contient jamais d'événements (exportez-les en fichier .ics), l'agenda par défaut, le verrouillage ni son code PIN.",
@@ -332,5 +333,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "Verrouillage de l'appli : ses données étaient abîmées, le verrouillage est donc désactivé. Choisissez de nouveau un code PIN.",
 "Settings: some are back to what they were at the start. Check them.": "Paramètres : certains sont revenus à leur valeur de départ. Vérifiez-les.",
 "Snoozed reminders: some may be missing.": "Rappels à répéter : il peut en manquer.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez.",
+"This couldn't be saved. Is this phone's storage full?": "Cela n'a pas pu être enregistré. Le stockage de ce téléphone est-il plein ?",
+"Snoozed reminders can't be saved": "Les rappels à répéter ne peuvent pas être enregistrés",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Le stockage de ce téléphone est-il plein ? Tant qu'il n'y a pas de place, un rappel à répéter ne revient que si DateCtrl reste ouvert."
 }

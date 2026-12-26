@@ -1,4 +1,5 @@
 {
+ "Touch the fingerprint sensor": "Raak de vingerafdruksensor aan",
 "\"{title}\" is deleted from its calendar. Calendars from accounts delete it everywhere they sync.": "\"{title}\" wordt uit de kalender verwijderd. Kalenders van accounts verwijderen ze overal waar ze synchroniseren.",
 "(No title)": "(Geen titel)",
 "A settings file holds the month view, new-event defaults and reminder settings. It never holds events (export those as an .ics file), the default calendar, the app lock or its PIN.": "Een instellingenbestand bevat de maandweergave, de standaardwaarden voor nieuwe afspraken en de instellingen voor herinneringen. Het bevat nooit afspraken (exporteer die als .ics-bestand), de standaardkalender, de app-vergrendeling of de pincode.",
@@ -332,5 +333,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-vergrendeling: wat ervan was opgeslagen, was beschadigd, dus de vergrendeling staat nu uit. Stel opnieuw een pincode in.",
 "Settings: some are back to what they were at the start. Check them.": "Instellingen: sommige staan weer zoals in het begin. Kijk ze na.",
 "Snoozed reminders: some may be missing.": "Gesnoozede herinneringen: er kunnen er ontbreken.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Niet alles kon gewist worden, dus blijft de app-vergrendeling aan. Probeer opnieuw."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Niet alles kon gewist worden, dus blijft de app-vergrendeling aan. Probeer opnieuw.",
+"This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
+"Snoozed reminders can't be saved": "Gesnoozede herinneringen kunnen niet worden opgeslagen",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Is de opslag van deze telefoon vol? Tot er plaats is, komt een gesnoozede herinnering alleen terug zolang DateCtrl blijft draaien."
 }

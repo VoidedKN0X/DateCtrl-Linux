@@ -1,4 +1,5 @@
 {
+"Touch the fingerprint sensor": "Touchez le capteur d'empreintes",
 "Add a calendar on this phone, or add an account with a calendar (for example in Online Accounts) in the phone's settings.": "Ajoutez un agenda sur ce téléphone, ou ajoutez un compte avec agenda (par exemple dans Comptes en ligne) dans les paramètres du téléphone.",
 "Another app is your default calendar app": "Une autre application est votre application d'agenda par défaut",
 "Calendar files (.ics)": "Fichiers d'agenda (.ics)",
@@ -44,5 +45,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "Verrouillage de l'appli : ses données étaient abîmées, le verrouillage est donc désactivé. Choisissez de nouveau un code PIN.",
 "Settings: some are back to what they were at the start. Check them.": "Paramètres : certains sont revenus à leur valeur de départ. Vérifiez-les.",
 "Snoozed reminders: some may be missing.": "Rappels à répéter : il peut en manquer.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez.",
+"This couldn't be saved. Is this phone's storage full?": "Cela n'a pas pu être enregistré. Le stockage de ce téléphone est-il plein ?",
+"Snoozed reminders can't be saved": "Les rappels à répéter ne peuvent pas être enregistrés",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Le stockage de ce téléphone est-il plein ? Tant qu'il n'y a pas de place, un rappel à répéter ne revient que si DateCtrl reste ouvert."
 }

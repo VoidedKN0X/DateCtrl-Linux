@@ -1,4 +1,5 @@
 {
+"Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
 "Add a calendar on this phone, or add an account with a calendar (for example in Online Accounts) in the phone's settings.": "Füge einen Kalender auf diesem Smartphone hinzu oder füge in den Einstellungen des Smartphones ein Konto mit Kalender hinzu (zum Beispiel unter Online-Konten).",
 "Another app is your default calendar app": "Eine andere App ist deine Standard-Kalender-App",
 "Calendar files (.ics)": "Kalenderdateien (.ics)",
@@ -44,5 +45,8 @@
 "App lock: what it saved was damaged, so the lock is off now. Set a PIN again.": "App-Sperre: Was sie gespeichert hatte, war beschädigt, deshalb ist die Sperre jetzt aus. Lege wieder eine PIN fest.",
 "Settings: some are back to what they were at the start. Check them.": "Einstellungen: Einige sind wieder wie am Anfang. Prüfe sie.",
 "Snoozed reminders: some may be missing.": "Schlummernde Erinnerungen: Einige können fehlen.",
-"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal."
+"Not everything could be deleted, so the app lock stays on. Try again.": "Es konnte nicht alles gelöscht werden, daher bleibt die App-Sperre an. Versuche es noch einmal.",
+"This couldn't be saved. Is this phone's storage full?": "Das konnte nicht gespeichert werden. Ist der Speicher dieses Telefons voll?",
+"Snoozed reminders can't be saved": "Schlummernde Erinnerungen können nicht gespeichert werden",
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Ist der Speicher dieses Telefons voll? Bis wieder Platz ist, kommt eine schlummernde Erinnerung nur zurück, solange DateCtrl weiterläuft."
 }
