@@ -64,6 +64,7 @@ fn build(win: &Window, col: &gtk::Box) {
     foot.append(&note(t("Tap a calendar to show or hide its events. Calendars from accounts sync through the app that added the account; calendars on this phone stay only here and aren't backed up.")));
     let acc = gtk::Button::builder().css_classes(["flat", "accent"]).halign(gtk::Align::Start).child(&adw::ButtonContent::builder().icon_name("view-refresh-symbolic").label(t("Accounts and sync")).build()).build();
     let w = win.clone();
+    crate::ui::fit::button(&acc);
     acc.connect_clicked(move |_| open_accounts(&w));
     foot.append(&acc);
     col.append(&foot);

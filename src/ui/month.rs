@@ -26,7 +26,7 @@ struct State {
     /// The month shown (its first day).
     shown: Cell<Date>,
     carousel: adw::Carousel,
-    pages: RefCell<Vec<gtk::Widget>>,
+    places: [adw::Bin; 3],
     title: gtk::Label,
     year: gtk::Label,
     weekdays: gtk::Box,
@@ -78,7 +78,7 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     let dl = vbox(2);
     dl.set_hexpand(true);
     let day_label = ctrl_label("");
-    let day_title = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["title-4"]).build();
+    let day_title = gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["title-4"]).build();
     dl.append(&day_label);
     dl.append(&day_title);
     day_row.append(&dl);
@@ -93,8 +93,8 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     let st = Rc::new(State {
         win: win.clone(),
         shown: Cell::new(win.selected_day().first_of_month()),
+        places: crate::ui::widgets::three_places(&carousel),
         carousel,
-        pages: RefCell::new(vec![]),
         title: title.clone(),
         year: year.unwrap(),
         weekdays,
@@ -119,14 +119,8 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     {
         let s = st.clone();
         st.carousel.connect_page_changed(move |c, idx| {
-            // While the pages are being replaced, only the middle one coming into view counts.
-            if s.rebuilding.get() {
-                if idx == 1 {
-                    s.rebuilding.set(false);
-                }
-                return;
-            }
-            if idx == 1 || !c.is_mapped() {
+            // (While the pages are being replaced nobody swiped.)
+            if s.rebuilding.get() || idx == 1 || !c.is_mapped() {
                 return;
             }
             let s2 = s.clone();
@@ -139,18 +133,6 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
                 s2.win.set_selected(day);
                 rebuild(&s2);
             });
-        });
-    }
-    {
-        // Built while hidden (under the lock screen): the middle page is scrolled to once shown.
-        let s = st.clone();
-        st.carousel.connect_map(move |c| {
-            if s.rebuilding.get() {
-                let mid = s.pages.borrow().get(1).cloned();
-                if let Some(mid) = mid {
-                    c.scroll_to(&mid, false);
-                }
-            }
         });
     }
     let pick = {
@@ -171,28 +153,27 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
         let s = st.clone();
         let n = Cell::new(0);
         glib::timeout_add_local(std::time::Duration::from_millis(1500), move || {
-            let page = s.pages.borrow().get(if dir < 0 { 0 } else { 2 }).cloned();
-            if let Some(p) = page {
-                s.carousel.scroll_to(&p, true);
-            }
+            s.carousel.scroll_to(&s.places[if dir < 0 { 0 } else { 2 }], true);
             n.set(n.get() + 1);
             if n.get() < 2 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
         });
     }
     let sc = scrolled(&col);
+    let s = st.clone();
+    let again = crate::ui::widgets::when_still(&st.carousel, Rc::new(move || {
+        // Behind the week or the day it waits; switching back is a change of the settings too.
+        if settings::load().view == settings::View::Month {
+            s.shown.set(s.win.selected_day().first_of_month());
+            rebuild(&s);
+        }
+    }));
     for e in [Event::Data, Event::Settings] {
-        let s = st.clone();
-        events::on(e, &col, move || {
-            // Behind the week or the day it waits; switching back is a change of the settings too.
-            if settings::load().view == settings::View::Month {
-                s.shown.set(s.win.selected_day().first_of_month());
-                rebuild(&s);
-            }
-        });
+        let again = again.clone();
+        events::on(e, &col, move || again());
     }
-    // The day marked as today moves on at midnight.
+    // The day marked as today moves on at midnight, here and on every page that listens for changes: the week, the day and
+    // the agenda, also when they aren't the one on screen.
     {
-        let s = st.clone();
         let last = Cell::new(Zone::local().today());
         let weak = col.downgrade();
         glib::timeout_add_seconds_local(60, move || {
@@ -202,7 +183,7 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
             let now = Zone::local().today();
             if now != last.get() {
                 last.set(now);
-                rebuild(&s);
+                events::emit(Event::Data);
             }
             glib::ControlFlow::Continue
         });
@@ -231,25 +212,14 @@ fn rebuild(s: &Rc<State>) {
         s.weekdays.append(&l);
     }
     s.rebuilding.set(true);
-    for p in s.pages.borrow_mut().drain(..) {
-        s.carousel.remove(&p);
-    }
     s.cells.borrow_mut().clear();
-    for k in [-1, 0, 1] {
-        let g = grid(s, m.add_months(k), first_wd, set.week_numbers, k == 0);
-        s.carousel.append(&g);
-        s.pages.borrow_mut().push(g.upcast());
+    for (place, k) in s.places.iter().zip([-1, 0, 1]) {
+        place.set_child(Some(&grid(s, m.add_months(k), first_wd, set.week_numbers, k == 0)));
     }
-    let mid = s.pages.borrow()[1].clone();
-    s.carousel.scroll_to(&mid, false);
-    let s2 = s.clone();
-    glib::idle_add_local_once(move || {
-        let mid = s2.pages.borrow().get(1).cloned();
-        if let Some(mid) = mid {
-            s2.carousel.scroll_to(&mid, false);
-        }
-        if (s2.carousel.position() - 1.0).abs() < 0.01 {
-            s2.rebuilding.set(false);
+    let s2 = Rc::downgrade(s);
+    crate::ui::widgets::to_middle(&s.carousel, &s.places[1], move || {
+        if let Some(s) = s2.upgrade() {
+            s.rebuilding.set(false);
         }
     });
     mark_selected(s);

@@ -126,7 +126,6 @@ button.picker:hover { background: color-mix(in srgb, var(--card-bg-color) 92%, v
 .lock-badge { border-radius: 24px; background: var(--accent-bg-color); color: var(--accent-fg-color); min-width: 72px; min-height: 72px; }
 .brand { font-weight: 700; font-size: 0.75em; letter-spacing: 2px; color: var(--ctrl-muted); }
 .pin-dots { font-size: 21pt; letter-spacing: 8px; }
-.pin-dots.pin-dots-long { font-size: 14pt; letter-spacing: 4px; }
 .pin-key { min-width: 72px; min-height: 56px; font-size: 16.5pt; border-radius: 999px; }
 /* The month grid: days as pills, the chosen one filled with the accent, today with an accent edge. */
 .weekday { font-family: monospace; font-weight: 600; font-size: 9pt; margin-bottom: 4px; }
@@ -189,5 +188,7 @@ button.picker-cell.selected { color: var(--accent-fg-color); }
 .ctrl-blur-source { background-color: var(--window-bg-color); }
 /* Messages above the floating tab bar. */
 toastoverlay.above-bar > toast { margin-bottom: 76px; }
+/* A message of many lines keeps its words inside: as round as on one line, not a circle at its ends. */
+toastoverlay > toast { border-radius: 26px; }
 /* Date and time next to each other in one row, with a long title at large text. */
 button.snug { padding-left: 6px; padding-right: 6px; }

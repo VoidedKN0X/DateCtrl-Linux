@@ -517,13 +517,34 @@ fn date_time_row(ed: &Rc<Ed>, title: &str, ms: i64, ok: bool, z: &Zone, start: b
     let t0 = z.local_at(ms);
     let db = gtk::Button::builder().label(crate::fmt::date_medium(t0.date)).css_classes(["flat", "snug"]).valign(gtk::Align::Center).build();
     let tb = gtk::Button::builder().label(crate::fmt::hm(t0.hour(), t0.minute())).css_classes(["flat", "accent", "snug"]).valign(gtk::Align::Center).build();
+    // (A long date gets a little smaller in large text, beside the longest title: "Beginn".)
+    if let Some(l) = db.child().and_downcast::<gtk::Label>() {
+        crate::ui::fit::number(&l, 234);
+    }
     let e = ed.clone();
     db.connect_clicked(move |_| pick_date(&e, start));
     let e = ed.clone();
     tb.connect_clicked(move |_| pick_time(&e, start));
-    r.add_suffix(&db);
-    r.add_suffix(&tb);
+    // The time goes under the date when they don't fit beside the title (large text).
+    let both = adw::WrapBox::builder().align(1.0).wrap_policy(adw::WrapPolicy::Minimum).valign(gtk::Align::Center).build();
+    both.append(&db);
+    both.append(&tb);
+    r.add_suffix(&both);
+    // (The title keeps its word whole: broken into "En-de", it left the date and the time beside each other.)
+    whole_title(r.upcast_ref());
     r
+}
+
+/// The title of a row goes on a second line only between words.
+fn whole_title(w: &gtk::Widget) {
+    if let Some(l) = w.downcast_ref::<gtk::Label>().filter(|l| l.has_css_class("title")) {
+        l.set_wrap_mode(gtk::pango::WrapMode::Word);
+    }
+    let mut c = w.first_child();
+    while let Some(x) = c {
+        whole_title(&x);
+        c = x.next_sibling();
+    }
 }
 
 /// "Brussels · UTC+1" for the moment [at].
@@ -818,6 +839,7 @@ fn chips<T: Copy + PartialEq + 'static>(options: &[(T, &str)], selected: T, on: 
     let buttons: Rc<RefCell<Vec<(T, gtk::ToggleButton)>>> = Rc::default();
     for (v, l) in options {
         let b = gtk::ToggleButton::builder().label(*l).active(*v == selected).css_classes(["chip"]).build();
+        crate::ui::fit::button(b.upcast_ref());
         let (v, on, bs) = (*v, on.clone(), buttons.clone());
         b.connect_clicked(move |b| {
             if !b.is_active() {
@@ -880,7 +902,7 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     // wrap, the buttons were cut off at the bottom until you scrolled. What the wrapped rows really
     // take is only known once they are laid out, so the height follows the last row's place, two
     // frames after the sheet opens or its content changes.
-    let buttons = hbox(8);
+    let buttons = button_row();
     let fit = {
         let (dlg, body, buttons) = (dlg.clone(), body.clone(), buttons.clone());
         move || {
@@ -966,7 +988,6 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     body.append(&until_btn);
     body.append(&count_row);
     body.append(&summary);
-    buttons.set_halign(gtk::Align::End);
     let cancel = gtk::Button::builder().label(t("Cancel")).css_classes(["pill"]).build();
     buttons.append(&cancel);
     buttons.append(&ok_btn);

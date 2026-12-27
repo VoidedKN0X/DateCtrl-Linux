@@ -35,6 +35,7 @@ struct State {
     /// The first day shown.
     shown: Cell<Date>,
     carousel: adw::Carousel,
+    places: [adw::Bin; 3],
     pages: RefCell<Vec<Page>>,
     title: gtk::Label,
     label: gtk::Label,
@@ -140,6 +141,7 @@ pub fn view(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
         win: win.clone(),
         week: Cell::new(week),
         shown: Cell::new(start_of(win.selected_day(), week)),
+        places: crate::ui::widgets::three_places(&carousel),
         carousel,
         pages: RefCell::new(vec![]),
         title,
@@ -162,14 +164,8 @@ pub fn view(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     }
     let s = st.clone();
     st.carousel.connect_page_changed(move |c, idx| {
-        // While the pages are being replaced, only the middle one coming into view counts.
-        if s.rebuilding.get() {
-            if idx == 1 {
-                s.rebuilding.set(false);
-            }
-            return;
-        }
-        if idx == 1 || !c.is_mapped() {
+        // (While the pages are being replaced nobody swiped.)
+        if s.rebuilding.get() || idx == 1 || !c.is_mapped() {
             return;
         }
         let s2 = s.clone();
@@ -190,20 +186,13 @@ pub fn view(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     let s = st.clone();
     let timer: Rc<RefCell<Option<glib::SourceId>>> = Default::default();
     let t2 = timer.clone();
-    st.carousel.connect_map(move |c| {
+    st.carousel.connect_map(move |_| {
         if s.dirty.get() || s.pages.borrow().is_empty() {
             rebuild(&s);
-        } else if s.rebuilding.get() && let Some(p) = s.pages.borrow().get(1) {
-            // Built while hidden (under the lock screen): the middle page is scrolled to once shown.
-            c.scroll_to(&p.root, false);
         }
         // The line for now moves every minute, only while it can be seen.
-        let (s2, day) = (s.clone(), Cell::new(Zone::local().today()));
+        let s2 = s.clone();
         let id = glib::timeout_add_seconds_local(60, move || {
-            let today = Zone::local().today();
-            if day.replace(today) != today {
-                rebuild(&s2);
-            }
             for p in s2.pages.borrow().iter() {
                 p.grid.queue_allocate();
             }
@@ -218,15 +207,17 @@ pub fn view(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
             id.remove();
         }
     });
+    let s = st.clone();
+    let again = crate::ui::widgets::when_still(&st.carousel, Rc::new(move || {
+        let v = settings::load().view;
+        if v != View::Month && s.week.replace(v == View::Week) != (v == View::Week) {
+            s.top.set(None);
+        }
+        changed(&s);
+    }));
     for e in [Event::Data, Event::Settings] {
-        let s = st.clone();
-        events::on(e, &col, move || {
-            let v = settings::load().view;
-            if v != View::Month && s.week.replace(v == View::Week) != (v == View::Week) {
-                s.top.set(None);
-            }
-            changed(&s);
-        });
+        let again = again.clone();
+        events::on(e, &col, move || again());
     }
     // Low (a phone on its side): the title and the switch share one row, so the hours keep their place.
     let bin = adw::BreakpointBin::builder().width_request(280).height_request(200).child(&col).build();
@@ -289,26 +280,18 @@ fn rebuild(s: &Rc<State>) {
     }
     s.rebuilding.set(true);
     for p in s.pages.borrow_mut().drain(..) {
-        s.carousel.remove(&p.root);
         crate::ui::release::removed(&p.root);
     }
     let all = store::instances_for_days(start.add_days(-s.span()), start.add_days(2 * s.span() - 1));
-    for k in [-1, 0, 1] {
+    for (place, k) in s.places.iter().zip([-1, 0, 1]) {
         let p = page(s, start.add_days(k * s.span()), &all, k == 0);
-        s.carousel.append(&p.root);
+        place.set_child(Some(&p.root));
         s.pages.borrow_mut().push(p);
     }
-    let middle = |s: &State| {
-        if let Some(p) = s.pages.borrow().get(1) {
-            s.carousel.scroll_to(&p.root, false);
-        }
-    };
-    middle(s);
-    let s2 = s.clone();
-    glib::idle_add_local_once(move || {
-        middle(&s2);
-        if (s2.carousel.position() - 1.0).abs() < 0.01 {
-            s2.rebuilding.set(false);
+    let s2 = Rc::downgrade(s);
+    crate::ui::widgets::to_middle(&s.carousel, &s.places[1], move || {
+        if let Some(s) = s2.upgrade() {
+            s.rebuilding.set(false);
         }
     });
 }

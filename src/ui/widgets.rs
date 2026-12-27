@@ -17,6 +17,135 @@ pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
     l
 }
 
+thread_local! {
+    static WAITING: std::cell::RefCell<Vec<std::rc::Weak<dyn Fn()>>> = const { std::cell::RefCell::new(vec![]) };
+    static PRESSED: std::cell::Cell<Option<std::time::Instant>> = const { std::cell::Cell::new(None) };
+}
+
+/// Sees when a finger or a mouse button goes down on the window and up again, and takes nothing.
+pub fn watch_press(win: &impl IsA<gtk::Widget>) {
+    use gtk::gdk::EventType::*;
+    let c = gtk::EventControllerLegacy::new();
+    c.set_propagation_phase(gtk::PropagationPhase::Capture);
+    c.connect_event(|_, e| {
+        match e.event_type() {
+            ButtonPress | TouchBegin => PRESSED.set(Some(std::time::Instant::now())),
+            ButtonRelease | TouchEnd | TouchCancel => {
+                PRESSED.set(None);
+                draw_waiting();
+            }
+            _ => {}
+        }
+        glib::Propagation::Proceed
+    });
+    win.add_controller(c);
+}
+
+/// What waited for the finger, once the click itself is dealt with. That takes a moment: a switch slides over
+/// first and only then says that it was tapped, and one that is gone by then says nothing. 300 ms are enough for that.
+fn draw_waiting() {
+    glib::timeout_add_local_once(std::time::Duration::from_millis(300), || {
+        for draw in WAITING.with(|l| l.take()) {
+            if let Some(draw) = draw.upgrade() {
+                after_press(&draw);
+            }
+        }
+    });
+}
+
+/// `draw` as [after_press] runs it.
+pub fn gently(draw: Rc<dyn Fn()>) -> Rc<dyn Fn()> {
+    Rc::new(move || after_press(&draw))
+}
+
+/// A finger is on the window. (One that never went up, as far as the window saw, counts for 15 s.)
+fn pressed() -> bool {
+    PRESSED.get().is_some_and(|t| t.elapsed().as_secs() < 15)
+}
+
+/// Runs `draw`, which makes a page's cards anew: now, or as soon as no finger is down. (The button under the finger would go
+/// with its card, and that tap did nothing.)
+fn after_press(draw: &Rc<dyn Fn()>) {
+    if !pressed() {
+        return draw();
+    }
+    let draw = Rc::downgrade(draw);
+    WAITING.with(|l| {
+        let mut l = l.borrow_mut();
+        if !l.iter().any(|d| d.ptr_eq(&draw)) {
+            l.push(draw);
+        }
+    });
+}
+
+/// `draw` as [gently] runs it, and not while the carousel `c` still glides to a page after a swipe: drawn anew there, it went
+/// back to the middle and that swipe was lost.
+pub fn when_still(c: &adw::Carousel, draw: Rc<dyn Fn()>) -> Rc<dyn Fn()> {
+    let (c, waits) = (c.downgrade(), Rc::new(std::cell::Cell::new(false)));
+    gently(Rc::new(move || {
+        let Some(c) = c.upgrade() else { return };
+        let still = |c: &adw::Carousel| !c.is_mapped() || (c.position() - 1.0).abs() < 0.01;
+        if still(&c) {
+            return draw();
+        }
+        if waits.replace(true) {
+            return;
+        }
+        let (draw, waits, tries) = (draw.clone(), waits.clone(), std::cell::Cell::new(0));
+        glib::timeout_add_local(std::time::Duration::from_millis(50), move || {
+            // (A drag begun while it waits: the page isn't changed under the finger.)
+            if pressed() {
+                return glib::ControlFlow::Continue;
+            }
+            tries.set(tries.get() + 1);
+            if !still(&c) && tries.get() < 60 {
+                return glib::ControlFlow::Continue;
+            }
+            waits.set(false);
+            draw();
+            glib::ControlFlow::Break
+        });
+    }))
+}
+
+/// The three places of a carousel: before, now, after. They stay, only what is in them changes: with pages taken out and put
+/// in, the carousel stood at the one before under the title of this one, and stayed there after a swipe.
+pub fn three_places(c: &adw::Carousel) -> [adw::Bin; 3] {
+    let places = [adw::Bin::new(), adw::Bin::new(), adw::Bin::new()];
+    for p in &places {
+        p.set_hexpand(true);
+        c.append(p);
+    }
+    places
+}
+
+/// Goes to the place in the middle, then calls `done`. At the start (and under the lock screen) the carousel puts a scroll off
+/// until it has been laid out, or forgets it: then its pages don't show until it is there. Pages on screen take it at once, and
+/// stay. (A tick comes only while they are on screen.)
+pub fn to_middle(c: &adw::Carousel, middle: &adw::Bin, done: impl Fn() + 'static) {
+    let shows = c.is_mapped() && c.width() > 0 && c.opacity() > 0.0;
+    if !shows {
+        c.set_opacity(0.0);
+    }
+    c.scroll_to(middle, false);
+    if shows && (c.position() - 1.0).abs() < 0.01 {
+        // (Looked at again at the next frame, a drag begun by then was taken back.)
+        return done();
+    }
+    let (tries, middle) = (std::cell::Cell::new(0), middle.clone());
+    c.add_tick_callback(move |c, _| {
+        tries.set(tries.get() + 1);
+        let there = (shows || tries.get() > 1) && (c.position() - 1.0).abs() < 0.01;
+        if !there && tries.get() <= 120 {
+            c.scroll_to(&middle, false);
+            return glib::ControlFlow::Continue;
+        }
+        c.set_opacity(1.0);
+        done();
+        glib::ControlFlow::Break
+    });
+}
+
 pub fn vbox(spacing: i32) -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Vertical, spacing)
 }
@@ -138,6 +267,29 @@ pub fn flat(text: &str, on: impl Fn(&gtk::Button) + 'static) -> gtk::Button {
     b
 }
 
+/// The buttons of a question show their whole text, on two lines when it's long in large text.
+fn whole_buttons(w: &gtk::Widget) {
+    if let Some(l) = w.downcast_ref::<gtk::Button>().and_then(|b| b.child()).and_downcast::<gtk::Label>() {
+        l.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        l.set_wrap(true);
+        l.set_justify(gtk::Justification::Center);
+        // (The dialog counts with one line: the room for a second one is asked for when its width is known.)
+        l.add_tick_callback(|l, _| {
+            if l.width() == 0 {
+                return glib::ControlFlow::Continue;
+            }
+            l.set_height_request(l.measure(gtk::Orientation::Vertical, l.width()).1);
+            glib::ControlFlow::Break
+        });
+        return;
+    }
+    let mut c = w.first_child();
+    while let Some(ch) = c {
+        whole_buttons(&ch);
+        c = ch.next_sibling();
+    }
+}
+
 /// A confirmation dialog (ConfirmDialog in Ui.kt).
 pub fn confirm(parent: &impl IsA<gtk::Widget>, title: &str, body: &str, confirm_label: &str, danger: bool, on: impl Fn() + 'static) {
     let d = adw::AlertDialog::new(Some(title), Some(body));
@@ -149,6 +301,7 @@ pub fn confirm(parent: &impl IsA<gtk::Widget>, title: &str, body: &str, confirm_
             on();
         }
     });
+    d.connect_map(|d| whole_buttons(d.upcast_ref()));
     d.present(Some(parent));
     auto_respond(&d);
 }
@@ -190,7 +343,7 @@ pub fn message_view(icon_name: &str, title: &str, body: Option<&str>, action: Op
     i.set_hexpand(true);
     tile.append(&i);
     b.append(&tile);
-    let tl = gtk::Label::builder().label(title).wrap(true).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build();
+    let tl = gtk::Label::builder().label(title).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build();
     tl.set_margin_top(4);
     b.append(&tl);
     if let Some(body) = body {
@@ -213,12 +366,13 @@ pub fn message_inline(title: &str, body: Option<&str>, action: (&str, Box<dyn Fn
     b.set_margin_bottom(8);
     b.set_margin_start(24);
     b.set_margin_end(24);
-    b.append(&gtk::Label::builder().label(title).wrap(true).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build());
+    b.append(&gtk::Label::builder().label(title).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).justify(gtk::Justification::Center).max_width_chars(28).css_classes(["title-3"]).build());
     if let Some(body) = body {
         b.append(&gtk::Label::builder().label(body).wrap(true).justify(gtk::Justification::Center).max_width_chars(36).css_classes(["dim-label"]).build());
     }
     let (l, on) = action;
     let btn = gtk::Button::builder().label(l).css_classes(["pill", "suggested-action"]).halign(gtk::Align::Center).margin_top(4).build();
+    crate::ui::fit::button(&btn);
     btn.connect_clicked(move |_| on());
     b.append(&btn);
     b
@@ -279,8 +433,14 @@ pub fn square_button(icon_name: &str, tooltip: &str, on: impl Fn() + 'static) ->
 pub fn wide_button(icon_name: &str, text: &str, accent: bool, on: impl Fn() + 'static) -> gtk::Button {
     let content = adw::ButtonContent::builder().icon_name(icon_name).label(text).build();
     let b = gtk::Button::builder().child(&content).css_classes([if accent { "accent-button" } else { "outline-button" }]).build();
+    crate::ui::fit::button(&b);
     b.connect_clicked(move |_| on());
     b
+}
+
+/// The buttons under a sheet, on the right; below each other where they don't fit beside each other (large text).
+pub fn button_row() -> adw::WrapBox {
+    adw::WrapBox::builder().child_spacing(8).line_spacing(8).align(1.0).build()
 }
 
 /// A small, muted note under a form (FieldNote).
@@ -401,16 +561,17 @@ pub fn live_column(build: impl Fn(&gtk::Box) + 'static) -> gtk::ScrolledWindow {
     let col = column();
     build(&col);
     let sc = scrolled(&col);
-    let build = std::rc::Rc::new(build);
+    let (c, s) = (col.clone(), sc.clone());
+    let again = gently(Rc::new(move || {
+        let v = s.vadjustment().value();
+        clear(&c);
+        build(&c);
+        let s2 = s.clone();
+        glib::idle_add_local_once(move || s2.vadjustment().set_value(v));
+    }));
     for e in [crate::events::Event::Data, crate::events::Event::Settings] {
-        let (c, s, b) = (col.clone(), sc.clone(), build.clone());
-        crate::events::on(e, &col, move || {
-            let v = s.vadjustment().value();
-            clear(&c);
-            b(&c);
-            let s2 = s.clone();
-            glib::idle_add_local_once(move || s2.vadjustment().set_value(v));
-        });
+        let again = again.clone();
+        crate::events::on(e, &col, move || again());
     }
     sc
 }
@@ -418,6 +579,10 @@ pub fn live_column(build: impl Fn(&gtk::Box) + 'static) -> gtk::ScrolledWindow {
 /// A button with an icon and a label in the outline style (CtrlSecondaryButton).
 pub fn secondary_button(text: &str, on: impl Fn() + 'static) -> gtk::Button {
     let b = gtk::Button::builder().label(text).css_classes(["outline-button"]).build();
+    crate::ui::fit::button(&b);
+    if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+        l.set_justify(gtk::Justification::Center);
+    }
     b.connect_clicked(move |_| on());
     b
 }

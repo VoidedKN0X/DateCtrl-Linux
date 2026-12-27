@@ -143,12 +143,12 @@ fn ring_hero(value: &str, label_text: &str, fraction: f64, line: &str) -> gtk::W
     attrs.insert(gtk::pango::AttrSize::new_size_absolute(px * gtk::pango::SCALE));
     num.set_attributes(Some(&attrs));
     inner.append(&num);
-    inner.append(&gtk::Label::builder().label(label_text).css_classes(["ring-label"]).justify(gtk::Justification::Center).wrap(true).build());
+    inner.append(&gtk::Label::builder().label(label_text).css_classes(["ring-label"]).justify(gtk::Justification::Center).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build());
     o.add_overlay(&inner);
     let b = vbox(0);
     b.add_css_class("ring-hero");
     b.append(&o);
-    let l = gtk::Label::builder().label(line).css_classes(["hero-line"]).justify(gtk::Justification::Center).wrap(true).build();
+    let l = gtk::Label::builder().label(line).css_classes(["hero-line"]).justify(gtk::Justification::Center).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build();
     b.append(&l);
     b.upcast()
 }
@@ -190,9 +190,11 @@ pub fn view(win: &Window) -> gtk::Widget {
         search.set_text(&q);
     }
     fill(&st);
+    let s = st.clone();
+    let again = crate::ui::widgets::gently(Rc::new(move || fill(&s)));
     for e in [Event::Data, Event::Settings] {
-        let s = st.clone();
-        events::on(e, &col, move || fill(&s));
+        let again = again.clone();
+        events::on(e, &col, move || again());
     }
     crate::theme::on_change(|| {
         if let Some(a) = RING.with(|r| r.upgrade()) {

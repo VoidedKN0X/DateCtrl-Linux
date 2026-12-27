@@ -10,6 +10,7 @@ pub mod export;
 pub mod frametest;
 pub mod flat;
 pub mod glow;
+pub mod fit;
 pub mod home;
 pub mod import;
 pub mod cover;

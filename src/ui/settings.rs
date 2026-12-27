@@ -9,7 +9,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::cal::store;
-use crate::data::lock;
+use crate::data::{fprint, lock};
 use crate::data::settings::{self, WeekStart, LOCK_TIMEOUTS};
 use crate::events::{self, Event};
 use crate::i18n::{f, t};
@@ -33,7 +33,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         build(&w, &c);
     });
     let (w, c) = (win.clone(), col.clone());
-    events::on(Event::Settings, &col, move || {
+    let again = crate::ui::widgets::gently(Rc::new(move || {
         let sc = c.ancestor(gtk::ScrolledWindow::static_type()).and_downcast::<gtk::ScrolledWindow>();
         let v = sc.as_ref().map(|s| s.vadjustment().value());
         clear(&c);
@@ -41,7 +41,8 @@ pub fn page(win: &Window) -> adw::NavigationPage {
         if let (Some(s), Some(v)) = (sc, v) {
             glib::idle_add_local_once(move || s.vadjustment().set_value(v));
         }
-    });
+    }));
+    events::on(Event::Settings, &col, move || again());
     page
 }
 
@@ -211,8 +212,8 @@ fn build(win: &Window, col: &gtk::Box) {
                     return;
                 }
                 // (Left without the PIN: this page is built again, with the row off.)
-                let (w2, at) = (w.clone(), lock::locks());
-                crate::ui::lock::before_fingerprint(&w, std::rc::Rc::new(move || {
+                let w2 = w.clone();
+                crate::ui::lock::before_fingerprint(&w, std::rc::Rc::new(move |at| {
                     if lock::locks() != at {
                         return;
                     }
@@ -220,7 +221,11 @@ fn build(win: &Window, col: &gtk::Box) {
                     let w = w2.clone();
                     w.toast(t("Touch the fingerprint sensor"));
                     rt::spawn_local(async move {
-                        let ok = lock::verify_fingerprint_since(at).await && rt::run(lock::enable_fingerprint()).await;
+                        let front = w.widget().clone();
+                        let stays = crate::ui::lock::page_stays(&w);
+                        let matched = fprint::ask(None, || lock::locks() == at && front.is_active() && stays()).await == fprint::Answer::Match;
+                        let fingers = if matched { fprint::fingers().await } else { None };
+                        let ok = lock::locks() == at && rt::run(lock::enable_fingerprint(fingers)).await;
                         if lock::locks() != at {
                             return;
                         }
@@ -236,7 +241,7 @@ fn build(win: &Window, col: &gtk::Box) {
             let fp2 = fp.clone();
             fp.set_sensitive(false);
             rt::spawn_local(async move {
-                let have = lock::fingerprint_available().await;
+                let have = fprint::available().await;
                 fp2.set_sensitive(have);
                 if !have {
                     fp2.set_subtitle(t("Set up a fingerprint on this phone first"));

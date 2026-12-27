@@ -95,7 +95,7 @@ pub fn tab_title(title: &str, label_text: Option<&str>, trailing: &[gtk::Button]
         b.append(&c);
         c
     });
-    let tl = gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).build();
+    let tl = gtk::Label::builder().label(title).xalign(0.0).css_classes(["tab-title"]).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).build();
     b.append(&tl);
     row.append(&b);
     for btn in trailing {
@@ -106,7 +106,8 @@ pub fn tab_title(title: &str, label_text: Option<&str>, trailing: &[gtk::Button]
 }
 
 pub fn page(win: &Window) -> adw::NavigationPage {
-    let stack = adw::ViewStack::new();
+    // (A page that is not shown says nothing about how wide the shown one is.)
+    let stack = adw::ViewStack::builder().hhomogeneous(false).build();
     let tabs = [("month", t("Month"), "x-office-calendar-symbolic"), ("agenda", t("Agenda"), "view-list-bullet-symbolic"), ("calendars", t("Calendars"), "datectrl-layers-symbolic")];
     let mut headers = vec![];
     for (name, title, icon_name) in tabs {

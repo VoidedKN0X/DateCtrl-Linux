@@ -90,7 +90,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     card.append(&tile);
     let who = vbox(4);
     who.set_valign(gtk::Align::Center);
-    who.append(&gtk::Label::builder().label(device_name()).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
+    who.append(&gtk::Label::builder().label(device_name()).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["title-2"]).build());
     who.append(&label(t("Offline · nothing leaves this phone"), &["mono", "dim-label"]));
     card.append(&who);
     col.append(&card);
@@ -115,8 +115,8 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     foot.set_margin_top(18);
     let w = win.clone();
     foot.append(&wide_button("datectrl-heart-symbolic", t("Support DateCtrl"), true, move || open_uri(w.widget(), SPONSOR_URL)));
-    foot.append(&gtk::Label::builder().label(t("Google-free · Telemetry-free · arm64").to_uppercase()).justify(gtk::Justification::Center).wrap(true).css_classes(["footer-badges"]).build());
-    foot.append(&gtk::Label::builder().label(f("DateCtrl {version} · VKNXWorks", &[("version", &env!("CARGO_PKG_VERSION"))])).css_classes(["mono", "dim-label"]).build());
+    foot.append(&gtk::Label::builder().label(t("Google-free · Telemetry-free · arm64").to_uppercase()).justify(gtk::Justification::Center).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["footer-badges"]).build());
+    foot.append(&gtk::Label::builder().label(f("DateCtrl {version} · VKNXWorks", &[("version", &env!("CARGO_PKG_VERSION"))])).justify(gtk::Justification::Center).wrap(true).css_classes(["mono", "dim-label"]).build());
     col.append(&foot);
 
     // A close button and a mono PROFILE label in the middle, like every Ctrl app's profile page.

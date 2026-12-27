@@ -100,7 +100,8 @@ pub fn page(win: &Window, r: EventRef, begin: i64, end: i64) -> adw::NavigationP
         }
     };
     refresh();
-    events::on(Ev::Data, &content, refresh);
+    let again = crate::ui::widgets::gently(Rc::new(refresh));
+    events::on(Ev::Data, &content, move || again());
     {
         let (w, a) = (win.clone(), at.clone());
         share.connect_clicked(move |_| share_event(&w, &a.borrow().0));

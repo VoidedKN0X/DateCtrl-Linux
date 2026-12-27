@@ -25,8 +25,7 @@ pub fn open(win: &Window, day: Option<Date>) {
     body.append(&entry);
     let preview = label(t("Type an event the way you'd say it, in English, Dutch, French or German: \"lunch with Anna tomorrow 12:30-13:30\", \"tandarts vrijdag om 14u\", \"dentiste vendredi à 14h30\", \"Zahnarzt Freitag um 14 Uhr\". It's read on this phone; nothing is sent anywhere."), &["dim-label"]);
     body.append(&preview);
-    let buttons = hbox(8);
-    buttons.set_halign(gtk::Align::End);
+    let buttons = button_row();
     let cancel = gtk::Button::builder().label(t("Cancel")).css_classes(["pill"]).build();
     let go = gtk::Button::builder().label(t("Continue")).css_classes(["pill", "suggested-action"]).sensitive(false).build();
     buttons.append(&cancel);
