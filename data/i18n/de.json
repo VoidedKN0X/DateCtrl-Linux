@@ -1,5 +1,6 @@
 {
  "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Ein Fingerabdruck wurde hinzugefügt oder entfernt. Entsperre mit deiner PIN und schalte dann das Entsperren per Fingerabdruck wieder ein.",
+ "It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Es ist nicht klar, ob die neue PIN gespeichert wurde. Gib sie noch einmal ein. Bis das klappt, kann jede der beiden PINs die App öffnen.",
  "Touch the fingerprint sensor": "Berühre den Fingerabdrucksensor",
 "\"{title}\" is deleted from its calendar. Calendars from accounts delete it everywhere they sync.": "„{title}“ wird aus seinem Kalender gelöscht. Kalender aus Konten löschen ihn überall, wo sie synchronisieren.",
 "(No title)": "(Kein Titel)",

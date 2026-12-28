@@ -49,5 +49,6 @@
 "Not everything could be deleted, so the app lock stays on. Try again.": "Tout n'a pas pu être supprimé : le verrouillage reste actif. Réessayez.",
 "This couldn't be saved. Is this phone's storage full?": "Cela n'a pas pu être enregistré. Le stockage de ce téléphone est-il plein ?",
 "Snoozed reminders can't be saved": "Les rappels à répéter ne peuvent pas être enregistrés",
-"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Le stockage de ce téléphone est-il plein ? Tant qu'il n'y a pas de place, un rappel à répéter ne revient que si DateCtrl reste ouvert."
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Le stockage de ce téléphone est-il plein ? Tant qu'il n'y a pas de place, un rappel à répéter ne revient que si DateCtrl reste ouvert.",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Il n’est pas certain que le nouveau code PIN soit enregistré. Saisissez-le à nouveau. En attendant, l’un ou l’autre code peut ouvrir l’app."
 }

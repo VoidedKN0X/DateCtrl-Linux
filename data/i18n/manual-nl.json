@@ -49,5 +49,6 @@
 "Not everything could be deleted, so the app lock stays on. Try again.": "Niet alles kon gewist worden, dus blijft de app-vergrendeling aan. Probeer opnieuw.",
 "This couldn't be saved. Is this phone's storage full?": "Dit kon niet worden opgeslagen. Is de opslag van deze telefoon vol?",
 "Snoozed reminders can't be saved": "Gesnoozede herinneringen kunnen niet worden opgeslagen",
-"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Is de opslag van deze telefoon vol? Tot er plaats is, komt een gesnoozede herinnering alleen terug zolang DateCtrl blijft draaien."
+"Is this phone's storage full? Until there is room, a snoozed reminder only comes back while DateCtrl keeps running.": "Is de opslag van deze telefoon vol? Tot er plaats is, komt een gesnoozede herinnering alleen terug zolang DateCtrl blijft draaien.",
+"It isn't clear whether the new PIN was saved. Enter it again. Until that works, either PIN may open the app.": "Het is niet duidelijk of de nieuwe pincode bewaard is. Voer ze opnieuw in. Tot dat lukt, kan elk van beide pincodes de app openen."
 }
