@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.22 (2026-12-28)
+
+The PIN of the app lock is now saved more carefully: if the phone's storage is full or the keyring doesn't take it, the change is refused, DateCtrl says so and your old PIN keeps working. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in DateCtrl. Found by testing on a PC; the update, a change of the PIN, opening with the new PIN after a restart and a new event were also checked on a Fairphone 6.
+
 ## v1.0.21 (2026-12-28)
 
 "Show 12 more months" at the end of the Agenda no longer takes you back to today: your place stays, with the new months below it. A page also comes up to date when a finger stays on the screen.
