@@ -90,6 +90,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.23" date="2026-12-29">
+      <description>
+        <p>Long descriptions: when you typed past the bottom of the screen in the description of an event, the page stayed where it was and you no longer saw what you wrote. Now the page follows the line you type. In a low window (the phone on its side, with the keyboard open) the tab bar steps aside and the month ends above it, the search field of the Agenda stands at the top, and the field you type in comes back into sight when you turn the phone. Tested on a PC with the phone's system, at normal and double text size; typing a long description and the update from 1.0.22 with an app PIN, a change of the PIN and a restart were also checked on a Fairphone 6. Not tried: typing with the phone's own keyboard while it lies on its side.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.23</url>
+    </release>
     <release version="1.0.22" date="2026-12-28">
       <description>
         <p>The PIN of the app lock is now saved more carefully: if the phone's storage is full or the keyring doesn't take it, the change is refused, DateCtrl says so and your old PIN keeps working. A rare case in which the app wouldn't have opened is gone; it was found by reading the code and never seen in DateCtrl. Found by testing on a PC; the update, a change of the PIN, opening with the new PIN after a restart and a new event were also checked on a Fairphone 6.</p>
