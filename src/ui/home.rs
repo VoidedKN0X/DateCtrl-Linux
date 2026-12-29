@@ -107,7 +107,7 @@ pub fn tab_title(title: &str, label_text: Option<&str>, trailing: &[gtk::Button]
 
 pub fn page(win: &Window) -> adw::NavigationPage {
     // (A page that is not shown says nothing about how wide the shown one is.)
-    let stack = adw::ViewStack::builder().hhomogeneous(false).build();
+    let stack = adw::ViewStack::builder().hhomogeneous(false).vhomogeneous(false).build();
     let tabs = [("month", t("Month"), "x-office-calendar-symbolic"), ("agenda", t("Agenda"), "view-list-bullet-symbolic"), ("calendars", t("Calendars"), "datectrl-layers-symbolic")];
     let mut headers = vec![];
     for (name, title, icon_name) in tabs {
@@ -133,6 +133,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     bar_blur.set_halign(gtk::Align::Center);
     bar_blur.set_valign(gtk::Align::End);
     overlay.add_overlay(&bar_blur);
+    crate::ui::room::bar(win.widget(), &bar_blur);
     // DATECTRL_TEST_FRAMES=12: after 12 s, scrolls the visible list for 4 s and prints the frame times.
     #[cfg(feature = "testhooks")]
     if crate::test_mode() {

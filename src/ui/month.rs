@@ -46,6 +46,8 @@ fn first_of_grid(month: Date, first_wd: u32) -> Date {
 /// The first tab: the month, or the week or day with their hours (time.rs).
 pub fn view(win: &Window) -> gtk::Widget {
     let (month, pick_month) = month(win);
+    // (The room for the floating tab bar, style.css: the stack stands between the tab and the page.)
+    month.add_css_class("tab-content");
     let (time, pick_time) = crate::ui::time::view(win);
     let stack = gtk::Stack::builder().vhomogeneous(false).build();
     stack.add_named(&month, Some("month"));
