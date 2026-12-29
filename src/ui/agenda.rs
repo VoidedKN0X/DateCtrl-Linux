@@ -158,6 +158,8 @@ pub fn view(win: &Window) -> gtk::Widget {
     let quick_b = square_button("datectrl-bolt-symbolic", t("Quick add"), || {});
     let add_b = square_button("list-add-symbolic", t("New event"), || {});
     let (title_row, _, _) = crate::ui::home::tab_title(t("Agenda"), None, &[quick_b.clone(), add_b.clone()]);
+    // (With the keyboard open on a phone on its side the search field stands at the top.)
+    crate::ui::room::only_with(win.widget(), &title_row);
     col.append(&title_row);
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search events")).css_classes(["search-field"]).build();
     col.append(&search);
