@@ -81,7 +81,10 @@ the release notes, and check where it was built with the [GitHub CLI](https://cl
 
 ## Privacy
 
-DateCtrl has no server of its own and no analytics. It only talks to the servers and services you set up or that the app is for, and sends your data, sign-ins and keys nowhere else.
+DateCtrl itself never goes online: it has no network code, no server of its own and no analytics. The
+phone's calendar storage (Evolution Data Server) is what syncs your accounts and fetches the web
+calendars you add, with their own servers. The links on the You page and the links you tap open in your
+browser.
 
 ## Security
 
