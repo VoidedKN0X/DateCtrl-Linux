@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.24 (2026-12-29)
+
+An event's page also scrolls when your finger starts on the description; before, that marked the text. A tap or click in a long description no longer makes the page jump. With a mouse you can still mark text. Scrolling by finger was tested on a PC with a simulated touch screen, not yet with a real finger on the phone.
+
 ## v1.0.23 (2026-12-29)
 
 Long descriptions: when you typed past the bottom of the screen in the description of an event, the page stayed where it was and you no longer saw what you wrote. Now the page follows the line you type. In a low window (the phone on its side, with the keyboard open) the tab bar steps aside and the month ends above it, the search field of the Agenda stands at the top, and the field you type in comes back into sight when you turn the phone. Tested on a PC with the phone's system, at normal and double text size; typing a long description and the update from 1.0.22 with an app PIN, a change of the PIN and a restart were also checked on a Fairphone 6. Not tried: typing with the phone's own keyboard while it lies on its side.
