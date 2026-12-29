@@ -38,11 +38,12 @@ impl Window {
         let nav = adw::NavigationView::new();
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&nav));
-        let win = adw::ApplicationWindow::builder().application(app).title("DateCtrl").default_width(400).default_height(800).width_request(360).height_request(140).build();
+        let win = adw::ApplicationWindow::builder().application(app).title("DateCtrl").default_width(400).default_height(800).width_request(360).height_request(120).build();
         crate::ui::cover::install(&win, &toasts);
         crate::ui::widgets::watch_press(&win);
         // Typing in a question goes on when the window gets lower or is turned (calm.rs).
         crate::ui::calm::dialogs(&win);
+        crate::ui::inview::pages(&win);
         // Closed screens and dialogs are freed (release.rs).
         crate::ui::release::watch(&win, &nav);
         win.connect_close_request(|_| {

@@ -265,6 +265,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     let ov = gtk::Overlay::new();
     desc_view.set_size_request(-1, 88);
     desc_view.set_hexpand(true);
+    crate::ui::widgets::follows_cursor(&desc_view);
     ov.set_child(Some(&desc_view));
     desc_hint.set_valign(gtk::Align::Start);
     desc_hint.set_margin_top(2);
