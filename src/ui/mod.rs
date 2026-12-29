@@ -25,6 +25,8 @@ pub mod settings;
 pub mod time;
 pub mod timegrid;
 pub mod widgets;
+pub mod touchtext;
+pub mod stays;
 pub mod window;
 pub mod you;
 pub mod release;

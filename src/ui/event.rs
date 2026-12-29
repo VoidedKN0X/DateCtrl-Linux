@@ -94,7 +94,10 @@ pub fn page(win: &Window, r: EventRef, begin: i64, end: i64) -> adw::NavigationP
                     share.set_visible(true);
                     del.set_visible(writable);
                     edit.set_visible(writable);
-                    content.append(&scrolled(&details(&w, &e, begin, end)));
+                    let sc = scrolled(&details(&w, &e, begin, end));
+                    // A tap on a long description doesn't jump to its end.
+                    crate::ui::stays::stays(&sc);
+                    content.append(&sc);
                 }
             }
         }

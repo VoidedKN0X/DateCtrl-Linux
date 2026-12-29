@@ -43,6 +43,8 @@ impl Window {
         crate::ui::widgets::watch_press(&win);
         // Typing in a question goes on when the window gets lower or is turned (calm.rs).
         crate::ui::calm::dialogs(&win);
+        // A page scrolls by finger from a text that can be marked (touchtext.rs).
+        crate::ui::touchtext::install(&win);
         crate::ui::inview::pages(&win);
         // Closed screens and dialogs are freed (release.rs).
         crate::ui::release::watch(&win, &nav);
