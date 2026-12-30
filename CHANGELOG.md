@@ -4,6 +4,14 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.26 (2026-12-30)
+
+**Fixed: a keyring that answers late.** If your phone's keyring still waits for its password when you type your PIN, the lock page now says "Waiting for the keyring" and DateCtrl opens by itself as soon as the password is given. Before, it gave up and you had to type the PIN again.
+
+**Large text:** long titles of pages and sheets, and the headings above lists, show their whole text on more lines instead of ending in "…". On a phone on its side, "Quick add" keeps the field you type in on the screen: its explanation scrolls now.
+
+Tested on a Fairphone 6: updating over 1.0.25 with an app PIN, a wrong and a right PIN, five starts from the lock page, and large text. The rest was seen in the same system on a PC, with a made-up calendar; the start was repeated 200 times there. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.25 (2026-12-30)
 
 With the phone on its side, the page for your PIN goes back to its top after a wrong PIN, so you see "Wrong PIN" or how long to wait. Before, that text stayed out of sight when you had scrolled down to the lower digits. When you close the question for the phone's password after "Forgot PIN?", DateCtrl says that nothing was deleted and you can go on with your PIN. At a large text size, a long month name gets smaller letters instead of being broken in two. Checked on a Fairphone 6 with made-up data and a test build of the same code: updated from 1.0.24 with a PIN, a wrong PIN refused, "Forgot PIN?" refused, PIN changed, after a restart the old one is refused and the new one opens. On a PC with the phone's system: the lock page on its side at two text sizes with wrong PINs, the wait and the right PIN, "Forgot PIN?" in every way with a stand-in for the phone's password, the month names in German, and 100 starts with and without a PIN. Not tried: turning the phone itself, a real finger.
