@@ -67,6 +67,20 @@ fn month(win: &Window) -> (gtk::Widget, Rc<dyn Fn(Date)>) {
     let add_b = square_button("list-add-symbolic", t("New event"), || {});
     let (title_row, title, year) = crate::ui::home::tab_title("", Some(""), &[today_b.clone(), quick_b.clone(), add_b.clone()]);
     col.append(&title_row);
+    // (A month that alone is wider than its room beside the buttons gets smaller letters: "Decem-ber" at a large text size.)
+    let fit = {
+        let beside = [today_b.clone(), quick_b.clone(), add_b.clone()];
+        move |l: &gtk::Label, width: i32| {
+            let taken: i32 = beside.iter().map(|b| b.measure(gtk::Orientation::Horizontal, -1).1 + 8).sum();
+            word_fits(l, width.min(640) - 40 - taken);
+        }
+    };
+    crate::ui::fit::when_sized(&title, fit.clone());
+    title.connect_label_notify(move |l| {
+        if let Some(r) = l.root().filter(|_| l.is_mapped()) {
+            fit(l, r.width());
+        }
+    });
     let switch = crate::ui::time::view_switch();
     switch.set_margin_bottom(8);
     col.append(&switch);

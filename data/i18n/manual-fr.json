@@ -1,5 +1,7 @@
 {
 "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Une empreinte a été ajoutée ou supprimée. Déverrouillez avec votre code PIN, puis réactivez le déverrouillage par empreinte.",
+"Confirm with your phone's password": "Confirmez avec le mot de passe de votre téléphone",
+"Couldn't confirm it's you. Nothing was deleted.": "Impossible de confirmer que c'est vous. Rien n'a été supprimé.",
 "Touch the fingerprint sensor": "Touchez le capteur d'empreintes",
 "Add a calendar on this phone, or add an account with a calendar (for example in Online Accounts) in the phone's settings.": "Ajoutez un agenda sur ce téléphone, ou ajoutez un compte avec agenda (par exemple dans Comptes en ligne) dans les paramètres du téléphone.",
 "Another app is your default calendar app": "Une autre application est votre application d'agenda par défaut",
