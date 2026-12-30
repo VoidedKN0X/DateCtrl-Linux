@@ -90,6 +90,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.28" date="2026-12-30">
+      <description>
+        <p>When the keyring's password question was closed or not answered, DateCtrl's settings were already reset although the app lock stayed on. Now nothing is erased until the keyring is open.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.28</url>
+    </release>
     <release version="1.0.27" date="2026-12-30">
       <description>
         <p>On a phone its buttons stood on the bottom edge of the screen; now the whole sheet is in sight.</p>

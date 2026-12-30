@@ -4,6 +4,14 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.28 (2026-12-31)
+
+**Fixed: "Forgot PIN?" asks the keyring first.** When the keyring's password question was closed or not answered, DateCtrl's settings were already reset although the app lock stayed on. Now nothing is erased until the keyring is open.
+
+**Better: the month.** The number of the day stands in the middle of its circle. The birthday cake is a little smaller, so the dots under it stay clear at a large text size.
+
+Tested on a Fairphone 6: updating over 1.0.27 with an app PIN, a wrong and a right PIN, and five starts from the lock page. "Forgot PIN?" with the keyring's question closed, unanswered and answered late was tested on a PC with the phone's system. Not tried: turning the phone itself and a real finger on the screen.
+
 ## v1.0.27 (2026-12-30)
 
 **Fixed: "Quick add" was a line too short.** On a phone its buttons stood on the bottom edge of the screen; now the whole sheet is in sight.
