@@ -50,11 +50,11 @@ Checked on a PC with the phone's system: swiping through months, weeks and days 
 
 ## v1.0.19 (2026-12-26)
 
-DateCtrl now says so when a setting can't be saved, for example because the phone's storage is full, and shows the setting as it really is. A snoozed reminder that couldn't be saved is named in Settings (only checked by an automatic test). Turning on fingerprint unlock asks for your PIN first. Tried on the phone with a made-up calendar: a setting that couldn't be saved and the update from 1.0.18 with a PIN. The fingerprint part was tried with a stand-in reader, not with a real finger.
+**Fixed:** DateCtrl now says so when a setting can't be saved, for example because the phone's storage is full, and shows the setting as it really is. A snoozed reminder that couldn't be saved is named in Settings (only checked by an automatic test). Turning on fingerprint unlock asks for your PIN first. Tried on the phone with a made-up calendar: a setting that couldn't be saved and the update from 1.0.18 with a PIN. The fingerprint part was tried with a stand-in reader, not with a real finger.
 
 ## v1.0.18 (2026-12-25)
 
-a damaged settings, reminder or lock file is no longer written over: it is kept under another name and you are told once, and the app lock stays on. "Forgot PIN?" now says so when the old settings couldn't be removed. The keys of the PIN page no longer move when a message appears.
+**Fixed:** a damaged settings, reminder or lock file is no longer written over: it is kept under another name and you are told once, and the app lock stays on. "Forgot PIN?" now says so when the old settings couldn't be removed. The keys of the PIN page no longer move when a message appears.
 
 **New:** haptic feedback in the same places as the Android version. It follows the phone's own feedback setting.
 
@@ -62,7 +62,7 @@ Tested on a Fairphone 6 with a made-up calendar: a damaged reminder file and loc
 
 ## v1.0.17 (2026-12-24)
 
-the app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.
+**Fixed:** the app lock now covers everything of DateCtrl, open dialogs included. After unlocking, what was open is still there.
 Fixed: opening a menu no longer counts as leaving the app, so it doesn't lock DateCtrl.
 
 ## v1.0.16 (2026-12-24)
@@ -91,7 +91,7 @@ Fixed: at large text, the start and the time zone were cut off on the page for a
 
 ## v1.0.10 (2026-12-22)
 
-add and remove guests of your own events, in calendars that have their own e-mail address. Everyone's answer is kept. Your calendar's server sends the invitations, when it offers that.
+**New:** add and remove guests of your own events, in calendars that have their own e-mail address. Everyone's answer is kept. Your calendar's server sends the invitations, when it offers that.
 
 ## v1.0.9 (2026-12-22)
 
