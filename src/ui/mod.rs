@@ -25,6 +25,7 @@ pub mod settings;
 pub mod time;
 pub mod timegrid;
 pub mod title_slot;
+pub mod hint;
 pub mod widgets;
 pub mod touchtext;
 pub mod stays;

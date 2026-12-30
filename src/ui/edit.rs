@@ -234,6 +234,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     let original_custom = RepeatRule::parse(initial.rrule.as_deref(), &zone);
     let col = column();
     let title_entry = gtk::Entry::builder().text(&initial.title).placeholder_text(t("Title")).primary_icon_name("insert-text-symbolic").max_length(500).css_classes(["form-entry"]).build();
+    crate::ui::hint::fits(&title_entry);
     let save_btn = gtk::Button::builder().icon_name("object-select-symbolic").tooltip_text(t("Save")).css_classes(["square-button", "accent"]).valign(gtk::Align::Center).build();
     let ed = Rc::new(Ed {
         win: win.clone(),
@@ -257,6 +258,7 @@ fn open_editor_rc(win: &Window, original: Option<Event>, begin: i64, initial: Dr
     col.append(&ed.when_box);
     col.append(&ed.cal_box);
     let loc = gtk::Entry::builder().text(&initial.location).placeholder_text(t("Location")).primary_icon_name("mark-location-symbolic").max_length(500).css_classes(["form-entry"]).build();
+    crate::ui::hint::fits(&loc);
     col.append(&loc);
     let desc_view = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).css_classes(["form-text"]).build();
     desc_view.buffer().set_text(&initial.description);
@@ -386,7 +388,9 @@ fn render(ed: &Rc<Ed>) {
         let e = ed.clone();
         g.add(&value_row(t("Starts"), &crate::fmt::date_medium(d.start_date), Some("preferences-system-time-symbolic"), true, move || pick_date(&e, true)));
         let e = ed.clone();
-        g.add(&value_row(t("Ends"), &crate::fmt::date_medium(d.end_date), None, valid, move || pick_date(&e, false)));
+        let r = value_row(t("Ends"), &crate::fmt::date_medium(d.end_date), None, valid, move || pick_date(&e, false));
+        under_starts(&r);
+        g.add(&r);
     } else {
         g.add(&date_time_row(ed, t("Starts"), d.start, true, &z, true));
         g.add(&date_time_row(ed, t("Ends"), d.end, valid, &z, false));
@@ -509,9 +513,19 @@ fn value_row(title: &str, value: &str, icon_name: Option<&str>, ok: bool, on: im
     r
 }
 
+/// "Ends" has no icon of its own: an empty place there, so that it stands under "Starts".
+fn under_starts(r: &adw::ActionRow) {
+    let i = crate::ui::widgets::row_tile("preferences-system-time-symbolic");
+    i.set_opacity(0.0);
+    r.add_prefix(&i);
+}
+
 /// A start or end row: the date and the time, each tappable.
 fn date_time_row(ed: &Rc<Ed>, title: &str, ms: i64, ok: bool, z: &Zone, start: bool) -> adw::ActionRow {
     let r = row(title, None, start.then_some("preferences-system-time-symbolic"));
+    if !start {
+        under_starts(&r);
+    }
     if !ok {
         r.add_css_class("error-row");
     }
@@ -841,6 +855,9 @@ fn chips<T: Copy + PartialEq + 'static>(options: &[(T, &str)], selected: T, on: 
     for (v, l) in options {
         let b = gtk::ToggleButton::builder().label(*l).active(*v == selected).css_classes(["chip"]).build();
         crate::ui::fit::button(b.upcast_ref());
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            l.set_justify(gtk::Justification::Center);
+        }
         let (v, on, bs) = (*v, on.clone(), buttons.clone());
         b.connect_clicked(move |b| {
             if !b.is_active() {
@@ -896,7 +913,7 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     count_row.append(&times);
     count_row.append(&gtk::Label::new(Some(t("times"))));
     let ok_cell: Rc<RefCell<Option<RepeatRule>>> = Rc::default();
-    let dlg = adw::Dialog::builder().title(t("Custom repeat")).content_width(480).build();
+    let dlg = adw::Dialog::builder().title(t("Custom repeat")).content_width(crate::ui::widgets::sheet_width(win.widget())).build();
     let ok_btn = gtk::Button::builder().label(t("OK")).css_classes(["suggested-action", "pill"]).build();
     // The sheet is as tall as its content at the sheet's real width: a scrolled window asks for the
     // height its child has at its natural width (chips on one row), so on a phone, where the chips
@@ -1038,6 +1055,7 @@ fn pick_zone(ed: &Rc<Ed>) {
     ids.insert(0, here.id().to_string());
     let dlg = adw::Dialog::builder().title(t("Time zone")).content_width(480).content_height(640).build();
     let search = gtk::SearchEntry::builder().placeholder_text(t("City or region")).margin_start(12).margin_end(12).margin_bottom(8).build();
+    crate::ui::hint::fits(&search);
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).margin_start(12).margin_end(12).margin_bottom(16).valign(gtk::Align::Start).build();
     let fill = {
         let (list, ids, ed, dlg, here_id, cur_id) = (list.clone(), Rc::new(ids), ed.clone(), dlg.clone(), here.id().to_string(), cur.id().to_string());
@@ -1152,6 +1170,7 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
 /// Asks for one address; "Alice <alice@example.org>" keeps the name.
 fn add_guest(ed: &Rc<Ed>) {
     let entry = gtk::Entry::builder().placeholder_text("alice@example.org").input_purpose(gtk::InputPurpose::Email).max_length(400).activates_default(true).css_classes(["form-entry"]).build();
+    crate::ui::hint::fits(&entry);
     entry.update_property(&[gtk::accessible::Property::Label(t("E-mail address"))]);
     let hint = label("", &["dim-label", "caption"]);
     let content = vbox(10);

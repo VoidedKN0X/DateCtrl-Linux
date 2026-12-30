@@ -22,6 +22,7 @@ pub fn open(win: &Window, day: Option<Date>) {
     body.set_margin_end(16);
     body.set_margin_bottom(16);
     let entry = gtk::Entry::builder().placeholder_text(t("dentist friday 14:00")).primary_icon_name("datectrl-bolt-symbolic").max_length(200).css_classes(["form-entry"]).build();
+    crate::ui::hint::fits(&entry);
     body.append(&entry);
     let preview = label(t("Type an event the way you'd say it, in English, Dutch, French or German: \"lunch with Anna tomorrow 12:30-13:30\", \"tandarts vrijdag om 14u\", \"dentiste vendredi à 14h30\", \"Zahnarzt Freitag um 14 Uhr\". It's read on this phone; nothing is sent anywhere."), &["dim-label"]);
     body.append(&preview);
@@ -31,7 +32,7 @@ pub fn open(win: &Window, day: Option<Date>) {
     buttons.append(&cancel);
     buttons.append(&go);
     body.append(&buttons);
-    let dlg = adw::Dialog::builder().title(t("Quick add")).content_width(480).build();
+    let dlg = adw::Dialog::builder().title(t("Quick add")).content_width(crate::ui::widgets::sheet_width(win.widget())).build();
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
     // (Large text, on its side or with the keyboard open: the text scrolls, instead of pushing the field off the screen.)

@@ -146,6 +146,7 @@ fn calendar_dialog(win: &Window, existing: Option<CalendarInfo>) {
     let content = vbox(14);
     let lb = gtk::ListBox::builder().css_classes(["boxed-list"]).selection_mode(gtk::SelectionMode::None).build();
     let name = adw::EntryRow::builder().title(t("Calendar name")).text(existing.as_ref().map(|c| c.name.as_str()).unwrap_or("")).activates_default(true).build();
+    crate::ui::hint::fits(&name);
     name.set_max_length(60);
     lb.append(&name);
     content.append(&lb);
@@ -236,6 +237,7 @@ pub fn subscribe(win: &Window, url: &str) {
     content.append(&label(&url, &["dim-label", "caption", "mono"]));
     let lb = gtk::ListBox::builder().css_classes(["boxed-list"]).selection_mode(gtk::SelectionMode::None).build();
     let name = adw::EntryRow::builder().title(t("Calendar name")).text(&host).activates_default(true).build();
+    crate::ui::hint::fits(&name);
     lb.append(&name);
     content.append(&lb);
     let count = store::calendars().len();

@@ -162,6 +162,7 @@ pub fn view(win: &Window) -> gtk::Widget {
     crate::ui::room::only_with(win.widget(), &title_row);
     col.append(&title_row);
     let search = gtk::SearchEntry::builder().placeholder_text(t("Search events")).css_classes(["search-field"]).build();
+    crate::ui::hint::fits(&search);
     col.append(&search);
     let body = vbox(8);
     col.append(&body);
