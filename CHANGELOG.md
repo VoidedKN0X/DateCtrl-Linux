@@ -4,6 +4,10 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.25 (2026-12-30)
+
+with the phone on its side, the page for your PIN goes back to its top after a wrong PIN, so you see "Wrong PIN" or how long to wait. Before, that text stayed out of sight when you had scrolled down to the lower digits. When you close the question for the phone's password after "Forgot PIN?", DateCtrl says that nothing was deleted and you can go on with your PIN. At a large text size, a long month name gets smaller letters instead of being broken in two. Checked on a Fairphone 6 with made-up data and a test build of the same code: updated from 1.0.24 with a PIN, a wrong PIN refused, "Forgot PIN?" refused, PIN changed, after a restart the old one is refused and the new one opens. On a PC with the phone's system: the lock page on its side at two text sizes with wrong PINs, the wait and the right PIN, "Forgot PIN?" in every way with a stand-in for the phone's password, the month names in German, and 100 starts with and without a PIN. Not tried: turning the phone itself, a real finger.
+
 ## v1.0.24 (2026-12-29)
 
 An event's page also scrolls when your finger starts on the description; before, that marked the text. A tap or click in a long description no longer makes the page jump. With a mouse you can still mark text. Scrolling by finger was tested on a PC with a simulated touch screen, not yet with a real finger on the phone.
