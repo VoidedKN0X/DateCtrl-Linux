@@ -4,6 +4,16 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.27 (2026-12-30)
+
+**Fixed: "Quick add" was a line too short.** On a phone its buttons stood on the bottom edge of the screen; now the whole sheet is in sight.
+
+**New event:** "Ends" stands right under "Starts".
+
+**Large text:** the hints in empty fields get smaller instead of being cut off, a choice on two lines is centred, and the text on the PIN page keeps clear of the edges of the screen.
+
+Tested on a Fairphone 6: updating over 1.0.26 with an app PIN, a wrong and a right PIN, five starts from the lock page, and large text. The rest was seen in the same system on a PC, with a made-up calendar; the start was repeated 200 times there. Turning the phone itself and a finger on the screen were not tried.
+
 ## v1.0.26 (2026-12-30)
 
 **Fixed: a keyring that answers late.** If your phone's keyring still waits for its password when you type your PIN, the lock page now says "Waiting for the keyring" and DateCtrl opens by itself as soon as the password is given. Before, it gave up and you had to type the PIN again.
