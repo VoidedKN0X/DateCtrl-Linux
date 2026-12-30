@@ -34,7 +34,8 @@ pub fn open(win: &Window, day: Option<Date>) {
     let dlg = adw::Dialog::builder().title(t("Quick add")).content_width(480).build();
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
-    tv.set_content(Some(&body));
+    // (Large text, on its side or with the keyboard open: the text scrolls, instead of pushing the field off the screen.)
+    tv.set_content(Some(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(&body).build()));
     dlg.set_child(Some(&tv));
     let parsed: Rc<RefCell<Option<QuickEvent>>> = Rc::default();
     {
