@@ -272,13 +272,19 @@ fn grid(s: &Rc<State>, month: Date, first_wd: u32, week_numbers: bool, middle: b
         };
         for dow in 0..7 {
             let day = start.add_days(week * 7 + dow);
-            let inner = vbox(3);
-            inner.set_valign(gtk::Align::Center);
+            // The number in the middle, the dots under it (they take no room of their own).
+            let inner = gtk::Overlay::new();
             let num = if cakes.contains(&day) { "🎂".to_string() } else { day.d.to_string() };
-            inner.append(&gtk::Label::builder().label(&num).css_classes(["day-num"]).build());
+            let num = gtk::Label::builder().label(&num).css_classes(["day-num"]).build();
+            if cakes.contains(&day) {
+                // A cake is higher than a number: smaller, so the dots don't touch it.
+                num.set_markup("<span size=\"80%\">🎂</span>");
+            }
+            inner.set_child(Some(&num));
             let dr = hbox(3);
             dr.set_halign(gtk::Align::Center);
-            dr.set_height_request(5);
+            dr.set_valign(gtk::Align::End);
+            dr.set_margin_bottom(5);
             for c in dots.get(&day).map(|v| v.iter().take(3).copied().collect::<Vec<_>>()).unwrap_or_default() {
                 let dot = gtk::Box::builder().width_request(5).height_request(5).css_classes(["dot", color_class(c).as_str()]).build();
                 if day.first_of_month() != month {
@@ -286,7 +292,7 @@ fn grid(s: &Rc<State>, month: Date, first_wd: u32, week_numbers: bool, middle: b
                 }
                 dr.append(&dot);
             }
-            inner.append(&dr);
+            inner.add_overlay(&dr);
             let b = gtk::Button::builder().child(&inner).hexpand(true).css_classes(["month-cell"]).build();
             if day.first_of_month() != month {
                 b.add_css_class("out");
