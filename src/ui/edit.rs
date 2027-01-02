@@ -17,6 +17,7 @@ use crate::cal::store;
 use crate::cal::time::{Date, LocalDT, Zone, HOUR_MS, MINUTE_MS};
 use crate::data::settings;
 use crate::i18n::{f, plural, t};
+use crate::ui::number;
 use crate::ui::event::{repeat_label, repeat_rule_label};
 use crate::ui::rows::{color_dot, default_calendar, writable, CALENDAR_COLORS};
 use crate::ui::widgets::*;
@@ -731,51 +732,58 @@ pub fn date_dialog(parent: &impl IsA<gtk::Widget>, initial: Date, on: impl Fn(Da
     d.present(Some(parent));
 }
 
-fn spin(lo: f64, hi: f64, v: f64) -> gtk::SpinButton {
-    let s = gtk::SpinButton::with_range(lo, hi, 1.0);
-    s.set_value(v);
-    s.set_wrap(true);
-    s.set_orientation(gtk::Orientation::Vertical);
-    s.add_css_class("time-spin");
-    s.connect_output(|s| {
-        s.set_text(&format!("{:02}", s.value() as i64));
-        glib::Propagation::Stop
-    });
-    s
-}
-
 /// A time picker (TimeDialog): hours and minutes.
 fn time_dialog(parent: &impl IsA<gtk::Widget>, h: u32, m: u32, on: impl Fn(u32) + 'static) {
-    let hs = spin(0.0, 23.0, h as f64);
-    let ms = spin(0.0, 59.0, m as f64);
+    let (hour, hs) = number::clock(0.0, 23.0, h as f64);
+    let (minute, ms) = number::clock(0.0, 59.0, m as f64);
+    for s in [&hour, &minute] {
+        s.add_css_class("time-spin");
+        // (GTK's own field opens no keyboard when it is tapped.)
+        crate::ui::passing::by(s);
+    }
     let b = hbox(8);
     b.set_halign(gtk::Align::Center);
-    b.append(&hs);
+    b.append(&hour);
     b.append(&gtk::Label::builder().label(":").css_classes(["title-1"]).build());
-    b.append(&ms);
-    let preview = gtk::Label::builder().css_classes(["dim-label"]).build();
-    let upd = {
-        let (hs, ms, p) = (hs.clone(), ms.clone(), preview.clone());
-        move || p.set_label(&crate::fmt::hm(hs.value() as u32, ms.value() as u32))
-    };
-    upd();
-    let u = upd.clone();
-    hs.connect_value_changed(move |_| u());
-    ms.connect_value_changed(move |_| upd());
+    b.append(&minute);
+    // The time as the phone writes it with a 12-hour clock, or why it can't be taken.
+    let below = gtk::Label::builder().css_classes(["dim-label"]).wrap(true).justify(gtk::Justification::Center).build();
     let content = vbox(10);
     content.append(&b);
-    if !crate::fmt::use_24h() {
-        content.append(&preview);
-    }
+    content.append(&below);
     let d = adw::AlertDialog::new(None, None);
     d.set_extra_child(Some(&content));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("OK"))]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("ok"));
     d.set_close_response("cancel");
+    let upd = {
+        let (hs, ms, d) = (hs.clone(), ms.clone(), d.downgrade());
+        Rc::new(move || {
+            let time = number::time(&hs, &ms);
+            match &time {
+                Ok((h, m)) => {
+                    below.set_label(&if crate::fmt::use_24h() { String::new() } else { crate::fmt::hm(*h, *m) });
+                    below.remove_css_class("error");
+                }
+                Err(typed) => {
+                    below.set_label(&f("There is no time {time}.", &[("time", typed)]));
+                    below.add_css_class("error");
+                }
+            }
+            if let Some(d) = d.upgrade() {
+                d.set_response_enabled("ok", time.is_ok());
+            }
+        })
+    };
+    upd();
+    for s in [&hs, &ms] {
+        let u = upd.clone();
+        s.on_change(move || u());
+    }
     d.connect_response(None, move |_, r| {
-        if r == "ok" {
-            on(hs.value() as u32 * 3600 + ms.value() as u32 * 60);
+        if let ("ok", Ok((h, m))) = (r, number::time(&hs, &ms)) {
+            on(h * 3600 + m * 60);
         }
     });
     d.present(Some(parent));
@@ -851,7 +859,8 @@ fn pick_repeat(ed: &Rc<Ed>) {
 fn chips<T: Copy + PartialEq + 'static>(options: &[(T, &str)], selected: T, on: impl Fn(T) + 'static) -> gtk::FlowBox {
     let fb = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(8).row_spacing(8).homogeneous(false).max_children_per_line(4).build();
     let on = Rc::new(on);
-    let buttons: Rc<RefCell<Vec<(T, gtk::ToggleButton)>>> = Rc::default();
+    // (Weak: every button's own handler holds this list.)
+    let buttons: Rc<RefCell<Vec<(T, glib::WeakRef<gtk::ToggleButton>)>>> = Rc::default();
     for (v, l) in options {
         let b = gtk::ToggleButton::builder().label(*l).active(*v == selected).css_classes(["chip"]).build();
         crate::ui::fit::button(b.upcast_ref());
@@ -865,13 +874,13 @@ fn chips<T: Copy + PartialEq + 'static>(options: &[(T, &str)], selected: T, on: 
                 return;
             }
             for (x, o) in bs.borrow().iter() {
-                if *x != v {
+                if let Some(o) = o.upgrade().filter(|_| *x != v) {
                     o.set_active(false);
                 }
             }
             on(v);
         });
-        buttons.borrow_mut().push((v, b.clone()));
+        buttons.borrow_mut().push((v, b.downgrade()));
         fb.append(&b);
     }
     fb
@@ -896,9 +905,10 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     body.set_margin_bottom(16);
     body.append(&ctrl_label(t("Every")));
     let every = gtk::SpinButton::with_range(1.0, MAX_INTERVAL as f64, 1.0);
+    let every_n = number::guard(&every, 1);
+    crate::ui::passing::by(&every);
     every.set_value(initial.interval as f64);
     every.set_width_chars(3);
-    every.set_numeric(true);
     every.set_valign(gtk::Align::Start);
     let r1 = hbox(10);
     r1.append(&every);
@@ -906,9 +916,10 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     let summary = label("", &[]);
     let until_btn = gtk::Button::builder().css_classes(["flat", "accent"]).halign(gtk::Align::Start).build();
     let times = gtk::SpinButton::with_range(1.0, MAX_COUNT as f64, 1.0);
+    let times_n = number::guard(&times, 1);
+    crate::ui::passing::by(&times);
     times.set_value(initial.count.unwrap_or(10) as f64);
     times.set_width_chars(4);
-    times.set_numeric(true);
     let count_row = hbox(10);
     count_row.append(&times);
     count_row.append(&gtk::Label::new(Some(t("times"))));
@@ -921,10 +932,15 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     // take is only known once they are laid out, so the height follows the last row's place, two
     // frames after the sheet opens or its content changes.
     let buttons = button_row();
-    let fit = {
-        let (dlg, body, buttons) = (dlg.clone(), body.clone(), buttons.clone());
+    // (The fields and buttons in the sheet hold this and `update`, so these hold the sheet and what is in it only weakly.)
+    let fit = glib::clone!(
+        #[weak]
+        dlg,
+        #[weak]
+        body,
+        #[weak]
+        buttons,
         move || {
-            let (dlg, buttons) = (dlg.clone(), buttons.clone());
             let ticks = Cell::new(0u8);
             body.add_tick_callback(move |body, _| {
                 ticks.set(ticks.get() + 1);
@@ -941,19 +957,21 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
                 gtk::glib::ControlFlow::Break
             });
         }
-    };
+    );
     let fit: Rc<dyn Fn()> = Rc::new(fit);
     let fit2 = fit.clone();
     let update: Rc<dyn Fn()> = {
-        let (freq, end, until, every, times, hint, summary, until_btn, count_row, ok_cell, ok_btn) = (freq.clone(), end.clone(), until.clone(), every.clone(), times.clone(), hint.clone(), summary.clone(), until_btn.clone(), count_row.clone(), ok_cell.clone(), ok_btn.clone());
+        let (freq, end, until, every, times, hint, summary, until_btn, count_row, ok_cell, ok_btn) = (freq.clone(), end.clone(), until.clone(), every_n.clone(), times_n.clone(), hint.downgrade(), summary.downgrade(), until_btn.downgrade(), count_row.downgrade(), ok_cell.clone(), ok_btn.downgrade());
         Rc::new(move || {
+            let (Some(hint), Some(summary), Some(until_btn), Some(count_row), Some(ok_btn)) = (hint.upgrade(), summary.upgrade(), until_btn.upgrade(), count_row.upgrade(), ok_btn.upgrade()) else { return };
             hint.set_label(&match freq.get() {
                 Freq::Weekly => f("On {day}, the weekday it starts on", &[("day", &crate::fmt::day_full(start.weekday()))]),
                 Freq::Monthly => f("On day {n} of the month, the day it starts on", &[("n", &start.d)]),
                 _ => String::new(),
             });
             hint.set_visible(matches!(freq.get(), Freq::Weekly | Freq::Monthly));
-            let n = every.value() as u32;
+            let n = every.number().unwrap_or(0.0) as u32;
+            let count = times.number().map(|n| n as u32);
             let u = until.get();
             let untilok = u >= start;
             until_btn.set_label(&f("Last time on or before {date}", &[("date", &crate::fmt::date_medium(u))]));
@@ -967,7 +985,7 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
             let rule = match end.get() {
                 _ if !(1..=MAX_INTERVAL).contains(&n) => None,
                 EndKind::Until if untilok => Some(RepeatRule { freq: freq.get(), interval: n, until: Some(u), count: None }),
-                EndKind::Count => Some(RepeatRule { freq: freq.get(), interval: n, until: None, count: Some(times.value() as u32) }),
+                EndKind::Count if count.is_some() => Some(RepeatRule { freq: freq.get(), interval: n, until: None, count }),
                 EndKind::Never => Some(RepeatRule { freq: freq.get(), interval: n, until: None, count: None }),
                 _ => None,
             };
@@ -1012,9 +1030,9 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
     body.append(&buttons);
     {
         let u = update.clone();
-        every.connect_value_changed(move |_| u());
+        every_n.on_change(move || u());
         let u = update.clone();
-        times.connect_value_changed(move |_| u());
+        times_n.on_change(move || u());
         let (until, u, w) = (until.clone(), update.clone(), win.clone());
         until_btn.connect_clicked(move |_| {
             let (until2, u2) = (until.clone(), u.clone());
@@ -1023,14 +1041,18 @@ fn repeat_sheet(win: &Window, initial: RepeatRule, start: Date, done: impl Fn(Re
                 u2();
             });
         });
-        let d2 = dlg.clone();
+        let d2 = dlg.downgrade();
         cancel.connect_clicked(move |_| {
-            d2.close();
+            if let Some(d) = d2.upgrade() {
+                d.close();
+            }
         });
-        let (d2, ok_cell) = (dlg.clone(), ok_cell.clone());
+        let (d2, ok_cell) = (dlg.downgrade(), ok_cell.clone());
         ok_btn.connect_clicked(move |_| {
-            if let Some(r) = *ok_cell.borrow() {
-                d2.close();
+            // (Not borrowed any more when the sheet closes: a field that loses its cursor then says its number again.)
+            let rule = *ok_cell.borrow();
+            if let (Some(r), Some(d)) = (rule, d2.upgrade()) {
+                d.close();
                 done(r);
             }
         });
@@ -1123,6 +1145,8 @@ fn add_reminder(ed: &Rc<Ed>) {
 /// A reminder of any number of minutes, hours, days or weeks before (up to four weeks).
 fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
     let amount = gtk::SpinButton::with_range(0.0, 9999.0, 1.0);
+    let number = number::guard(&amount, 1);
+    crate::ui::passing::by(&amount);
     amount.set_value(1.0);
     let unit = Rc::new(Cell::new(60));
     let hint = label(t("before the event"), &["dim-label", "caption"]);
@@ -1130,9 +1154,9 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
     content.append(&amount);
     let d = adw::AlertDialog::new(Some(t("Custom reminder…")), None);
     let check: Rc<dyn Fn()> = {
-        let (amount, unit, hint, d) = (amount.clone(), unit.clone(), hint.clone(), d.clone());
+        let (number, unit, hint, d) = (number.clone(), unit.clone(), hint.clone(), d.downgrade());
         Rc::new(move || {
-            let m = amount.value() as i32 * unit.get();
+            let m = number.number().unwrap_or(0.0) as i32 * unit.get();
             let ok = (1..=MAX_REMINDER_MINUTES).contains(&m);
             hint.set_label(if ok { t("before the event") } else { t("From 1 minute to 4 weeks before.") });
             if ok {
@@ -1140,7 +1164,9 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
             } else {
                 hint.add_css_class("error");
             }
-            d.set_response_enabled("ok", ok);
+            if let Some(d) = d.upgrade() {
+                d.set_response_enabled("ok", ok);
+            }
         })
     };
     {
@@ -1152,7 +1178,7 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
     }
     content.append(&hint);
     let c = check.clone();
-    amount.connect_value_changed(move |_| c());
+    number.on_change(move || c());
     d.set_extra_child(Some(&content));
     d.add_responses(&[("cancel", t("Cancel")), ("ok", t("OK"))]);
     d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);
@@ -1161,7 +1187,7 @@ fn custom_reminder(win: &Window, on: impl Fn(i32) + 'static) {
     check();
     d.connect_response(None, move |_, r| {
         if r == "ok" {
-            on(amount.value() as i32 * unit.get());
+            on(number.number().unwrap_or(0.0) as i32 * unit.get());
         }
     });
     d.present(Some(win.widget()));

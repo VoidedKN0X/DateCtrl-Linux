@@ -178,6 +178,7 @@ row.accent-row .title, row.accent-row image { color: var(--accent-color); }
 .destructive-text { color: var(--error-color); }
 .error { color: var(--error-color); }
 spinbutton.time-spin { font-size: 21pt; min-width: 72px; }
+spinbutton.wrong { color: var(--error-color); box-shadow: inset 0 0 0 2px var(--error-color); }
 button.square-button.accent { background: var(--ctrl-strong); color: var(--ctrl-on-strong); border-color: transparent; }
 button.picker-cell { min-height: 38px; margin: 1px; font-size: 11.25pt; }
 button.picker-cell.out { color: var(--ctrl-inactive); }

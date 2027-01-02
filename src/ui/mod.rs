@@ -2,6 +2,7 @@
 pub mod calm;
 pub mod inview;
 pub mod room;
+pub mod passing;
 pub mod unreadable;
 pub mod agenda;
 pub mod blurbar;
@@ -19,6 +20,7 @@ pub mod import;
 pub mod cover;
 pub mod lock;
 pub mod month;
+pub mod number;
 pub mod quick;
 pub mod rows;
 pub mod settings;

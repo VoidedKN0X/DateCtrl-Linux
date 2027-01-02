@@ -1,4 +1,5 @@
 {
+"There is no time {time}.": "De tijd {time} bestaat niet.",
 "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Er is een vingerafdruk toegevoegd of verwijderd. Ontgrendel met je pincode en zet ontgrendelen met vingerafdruk daarna opnieuw aan.",
 "Confirm with your phone's password": "Bevestig met het wachtwoord van je telefoon",
 "Couldn't confirm it's you. Nothing was deleted.": "Kon niet bevestigen dat jij het bent. Er is niets verwijderd.",

@@ -1,4 +1,5 @@
 {
+"There is no time {time}.": "Die Uhrzeit {time} gibt es nicht.",
 "A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.": "Ein Fingerabdruck wurde hinzugefügt oder entfernt. Entsperre mit deiner PIN und schalte dann das Entsperren per Fingerabdruck wieder ein.",
 "Confirm with your phone's password": "Bestätige mit dem Passwort deines Smartphones",
 "Couldn't confirm it's you. Nothing was deleted.": "Konnte nicht bestätigen, dass du es bist. Es wurde nichts gelöscht.",
