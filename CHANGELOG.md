@@ -4,6 +4,18 @@ What changed in each release of DateCtrl for Linux, newest first. Every release 
 
 This file follows the release list in the app's AppStream metadata (`data/com.vknxworks.DateCtrl.metainfo.xml`), which is what GNOME Software shows.
 
+## v1.0.30 (2027-01-02)
+
+**Fixed:** a typed time or number could be saved as another one. 71 as the hour became 23, and a repeat or a reminder took the nearest number without a word. Now the field turns red, a line says what is wrong, and OK waits until it is right. Please look once at events whose time you typed in.
+
+**Fixed:** in the sheet for a custom repeat, scrolling with a finger that began on a number changed it on the way.
+
+**Fixed:** tapping an hour, a minute or another number opens the on-screen keyboard. And confirming a custom repeat could end the app while the cursor was still in the number.
+
+**Improved:** With the phone on its side and the keyboard open, a long title takes one line instead of two, and the field you type in stays in sight in a few more cases.
+
+**Under the hood:** the libraries for the connection to the keyring are up to date. A file that is being saved for the first time at the very moment it is read is no longer taken for a damaged one.
+
 ## v1.0.29 (2026-12-31)
 
 **Fixed: a rare crash.** DateCtrl could, rarely, close by itself while a window to save a file closed.

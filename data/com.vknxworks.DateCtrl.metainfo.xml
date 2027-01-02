@@ -90,6 +90,15 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.30" date="2027-01-02">
+      <description>
+        <p>A typed time or number could be saved as another one. 71 as the hour became 23, and a repeat or a reminder took the nearest number without a word. Now the field turns red, a line says what is wrong, and OK waits until it is right. Please look once at events whose time you typed in.</p>
+        <p>In the sheet for a custom repeat, scrolling with a finger that began on a number changed it on the way.</p>
+        <p>Tapping an hour, a minute or another number opens the on-screen keyboard. And confirming a custom repeat could end the app while the cursor was still in the number.</p>
+        <p>With the phone on its side and the keyboard open, a long title takes one line instead of two, and the field you type in stays in sight in a few more cases.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/DateCtrl-Linux/releases/tag/v1.0.30</url>
+    </release>
     <release version="1.0.29" date="2026-12-31">
       <description>
         <p>DateCtrl could, rarely, close by itself while a window to save a file closed.</p>
